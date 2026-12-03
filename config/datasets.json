@@ -1,0 +1,23 @@
+{
+  "gametox": {
+    "path": "data/gametox/test.jsonl",
+    "domain": "World of Tanks in-game chat (human labels)",
+    "labelers": []
+  },
+  "jigsaw": {
+    "path": "data/jigsaw/kev/development.jsonl",
+    "domain": "online news comments (Civil Comments, human labels); this file is the 1,000-record held-out test set",
+    "labelers": []
+  },
+  "lol": {
+    "path": "data/lol/data/kev/lol-chat/test.jsonl",
+    "domain": "League of Legends chat with game context (Surrender.GG lol-test, chat-only gold)",
+    "labelers": ["gpt-6-luna", "gpt-6-sol", "sonnet-5.5"],
+    "labeler_note": "Labels come from GPT-6 and Claude Sonnet 5.5, adjudicated by GPT-6. Scores of those models measure self-agreement, not accuracy."
+  },
+  "conda": {
+    "path": "data/conda/test.jsonl",
+    "domain": "Dota 2 in-game chat with earlier chat as context (CONDA_valid, human labels; toxic = explicit or implicit intent). Built by prepare_conda.py",
+    "labelers": []
+  }
+}

@@ -1,0 +1,5 @@
+# LLM side (laptop). Scoring and reports need only the standard library; matplotlib adds the plots.
+anthropic[bedrock]==2.14.0
+boto3==1.44.11
+matplotlib==3.11.2
+# Kev side (GPU box): the kev repo's own environment (uv sync in kev/), not this file.

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/*/.cache/
+# outputs: added later, once the running jobs finish
+/runs/
+/reports/
+/logs/

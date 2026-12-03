@@ -1,0 +1,208 @@
+{
+ "variant": "text",
+ "seed": 230,
+ "partitions": {
+  "train": {
+   "records": 4347,
+   "games": 590,
+   "labels": {
+    "toxic": {
+     "false": 2548,
+     "true": 1799
+    },
+    "conda_class": {
+     "O": 2600,
+     "I": 1149,
+     "E": 455,
+     "A": 143
+    },
+    "severity": {
+     "0": 2548,
+     "1": 1349,
+     "2": 409,
+     "3": 41
+    },
+    "target": {
+     "none": 2512,
+     "enemy": 1383,
+     "teammate": 368,
+     "everyone": 66,
+     "self": 18
+    },
+    "category": {
+     "none": 2484,
+     "taunt": 1053,
+     "flame_teammate": 352,
+     "insult": 334,
+     "sexual_crude": 65,
+     "slur": 30,
+     "other": 20,
+     "threat": 9
+    }
+   }
+  },
+  "calibration": {
+   "records": 1421,
+   "games": 150,
+   "labels": {
+    "toxic": {
+     "false": 961,
+     "true": 460
+    },
+    "conda_class": {
+     "O": 981,
+     "I": 277,
+     "E": 124,
+     "A": 39
+    },
+    "severity": {
+     "0": 961,
+     "1": 338,
+     "2": 115,
+     "3": 7
+    },
+    "target": {
+     "none": 958,
+     "enemy": 360,
+     "teammate": 83,
+     "everyone": 18,
+     "self": 2
+    },
+    "category": {
+     "none": 952,
+     "taunt": 265,
+     "insult": 97,
+     "flame_teammate": 82,
+     "sexual_crude": 15,
+     "slur": 5,
+     "threat": 3,
+     "other": 2
+    }
+   }
+  },
+  "development": {
+   "records": 1354,
+   "games": 150,
+   "labels": {
+    "toxic": {
+     "false": 933,
+     "true": 421
+    },
+    "conda_class": {
+     "O": 928,
+     "I": 282,
+     "E": 97,
+     "A": 47
+    },
+    "severity": {
+     "0": 933,
+     "1": 322,
+     "2": 95,
+     "3": 4
+    },
+    "target": {
+     "none": 927,
+     "enemy": 304,
+     "teammate": 103,
+     "everyone": 15,
+     "self": 5
+    },
+    "category": {
+     "none": 917,
+     "taunt": 229,
+     "flame_teammate": 102,
+     "insult": 83,
+     "sexual_crude": 14,
+     "other": 5,
+     "slur": 3,
+     "threat": 1
+    }
+   }
+  },
+  "test": {
+   "records": 2729,
+   "dropped": 0,
+   "games": 300,
+   "labels": {
+    "toxic": {
+     "false": 1816,
+     "true": 913
+    },
+    "conda_class": {
+     "O": 1852,
+     "I": 592,
+     "E": 202,
+     "A": 83
+    },
+    "severity": {
+     "0": 1816,
+     "1": 704,
+     "2": 194,
+     "3": 15
+    },
+    "target": {
+     "none": 1798,
+     "enemy": 711,
+     "teammate": 170,
+     "everyone": 42,
+     "self": 8
+    },
+    "category": {
+     "none": 1782,
+     "taunt": 564,
+     "flame_teammate": 165,
+     "insult": 160,
+     "sexual_crude": 34,
+     "slur": 12,
+     "other": 9,
+     "threat": 3
+    }
+   }
+  },
+  "test-ctx": {
+   "records": 2729,
+   "dropped": 0,
+   "games": 300,
+   "labels": {
+    "toxic": {
+     "false": 1713,
+     "true": 1016
+    },
+    "conda_class": {
+     "O": 1852,
+     "I": 592,
+     "E": 202,
+     "A": 83
+    },
+    "severity": {
+     "0": 1713,
+     "1": 810,
+     "2": 190,
+     "3": 16
+    },
+    "target": {
+     "none": 1696,
+     "enemy": 814,
+     "teammate": 191,
+     "everyone": 18,
+     "self": 10
+    },
+    "category": {
+     "none": 1679,
+     "taunt": 639,
+     "flame_teammate": 184,
+     "insult": 168,
+     "sexual_crude": 33,
+     "slur": 12,
+     "other": 11,
+     "threat": 3
+    }
+   }
+  }
+ },
+ "dropped_lol_train": 1,
+ "state_chars": {
+  "median": 23,
+  "max": 254
+ }
+}
