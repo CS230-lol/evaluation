@@ -1,0 +1,49 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T07:54:26+00:00",
+      "wall_seconds": 127.2,
+      "messages": 2034,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": "interrupted"
+    },
+    {
+      "started": "2026-12-04T10:36:13+00:00",
+      "wall_seconds": 207.5,
+      "messages": 3341,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-4b-conda",
+  "dataset": "gametox",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Is this World of Tanks in-game chat message toxic? Messages can be in any language.",
+    "criteria": {
+      "true": "Toxic: insults or flaming of players or teams, other offensive language, including profanity or vulgar words even when not aimed at anyone (e.g. \"wtf\", \"ffs\", \"fck\"), hate or harassment (slurs about identity), threats (e.g. \"kys\"), or extremism",
+      "false": "Not toxic: normal, neutral or positive game communication, including a bare \"?\" or \"report\""
+    }
+  },
+  "backend": {
+    "checkpoint": "/runs/kev4b-conda-v1/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "temperature": 1.3660402567543952,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/runs/kev4b-conda-v1/checkpoint",
+    "dataset": "conda",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  }
+}
