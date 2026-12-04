@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Full standardized-prompt evaluations as independent low/high effort processes.
+# Full evaluations (each test set's own toxic question, config/datasets.json) as independent low/high effort processes.
 # Usage: zsh scripts/launch_gpt_oss.sh [low|high|both]
 set -eu
 cd "${0:A:h}/.."
@@ -48,8 +48,11 @@ for effort, mode in [('low', 'off'), ('high', 'on')]:
             continue
     log_path = logs / f'gpt-oss-120b-effort-{effort}.log'
     with log_path.open('a') as log:
+        command = ['/bin/zsh', '-c', worker, 'gpt-oss-evaluation', mode, effort]
+        if Path('/usr/bin/caffeinate').exists():
+            command = ['/usr/bin/caffeinate', '-i', *command]
         process = subprocess.Popen(
-            ['/bin/zsh', '-c', worker, 'gpt-oss-evaluation', mode, effort],
+            command,
             cwd=root, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True,
         )

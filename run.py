@@ -4,7 +4,7 @@
     python run.py --model sonnet-5.5 --dataset gametox --reasoning off --limit 50
     python run.py --model gpt-6.2-sol --dataset lol --reasoning on --concurrency 16 --max_cost 40
 
-Writes runs/<dataset>/<model>[-reasoning-<on|off>][-effort-<e>][-<tag>]-standard-toxicity-v1/:
+Writes runs/<dataset>/<model>[-reasoning-<on|off>][-effort-<e>][-<tag>]-dataset-toxicity-v1/:
   predictions.jsonl   one row per message: id, label, pred, p_toxic, p_method, raw_output, input/output tokens,
                       latency_ms, cost_usd, error (plus backend-specific fields)
   run.json            the model, request settings, and per-session timings (for throughput)
@@ -19,7 +19,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 
-from common import PROMPT_VERSION, SYSTEM, TOXIC_QUESTION, PredictionWriter, config, load_items, model_spec, read_jsonl, run_dir
+from common import PROMPT_VERSION, SYSTEM, PredictionWriter, config, load_items, model_spec, read_jsonl, run_dir, toxic_question
 
 
 def backend_for(spec, a):
@@ -86,7 +86,7 @@ def main(argv=None):
     meta_path = out / "run.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {"sessions": []}
     meta.update(model=a.model, dataset=dataset, kind=spec["kind"], reasoning=a.reasoning, limit=a.limit,
-                prompt_version=PROMPT_VERSION, prompt={"system": None if is_kev else SYSTEM, **TOXIC_QUESTION},
+                prompt_version=PROMPT_VERSION, prompt={"system": None if is_kev else SYSTEM, **toxic_question(dataset)},
                 backend=backend.describe, spec={k: v for k, v in spec.items() if k != "name"})
 
     started, n_ok, n_err, stopped = time.time(), 0, 0, None
@@ -130,6 +130,9 @@ def main(argv=None):
                         handle(pending.pop(fut), fut.result())   # a ConfigError propagates and stops the run
     except KeyboardInterrupt:
         stopped = "interrupted"
+    except Exception as exc:
+        stopped = f"failed: {type(exc).__name__}: {exc}"
+        raise
     finally:
         wall = time.time() - started
         meta["sessions"].append({"started": datetime.fromtimestamp(started, timezone.utc).isoformat(timespec="seconds"),

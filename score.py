@@ -7,6 +7,8 @@ Quality (toxic = positive class, threshold 0.5 on p_toxic): accuracy, precision,
 (average precision), plus Brier and ECE for calibration. Every quality metric is given twice:
   all       every test message; a failed row (refusal, parse error, cut off) counts as predicted non-toxic, p = 0.5
   answered  only the messages the model answered
+Skipped messages (error "context_overflow": longer than the model's context) are in neither view, nor in the paired
+comparison, and are counted under "skipped".
 Cost: total and per 1,000 messages. Latency: p50 / p95 / mean model compute time per message (Kev: GPU forward pass;
 LLM: Bedrock server-side time; the end-to-end time is in latency_wall_ms), and throughput (messages per second of wall
 time, at the run's concurrency). Failures: rate by kind.
@@ -136,9 +138,21 @@ def failure_kind(error):
     return error.split(":")[0] if error else None
 
 
+# Messages the model could not take as input (Kev: longer than its 384-token context; 68 CONDA messages). Decided
+# 2026-12-03: skip them rather than truncate. They are left out of every metric, and out of paired comparisons, for
+# every model, and reported as "skipped".
+SKIPPED_ERROR = "context_overflow"
+
+
+def is_skipped(row):
+    return failure_kind(row.get("error")) == SKIPPED_ERROR
+
+
 def summarize(run_dir):
     run_dir = Path(run_dir)
-    rows = list(read_predictions(run_dir).values())
+    every = list(read_predictions(run_dir).values())
+    rows = [r for r in every if not is_skipped(r)]
+    skipped = len(every) - len(rows)
     meta = json.loads((run_dir / "run.json").read_text()) if (run_dir / "run.json").exists() else {}
     all_, answered = views(rows)
     n = len(rows)
@@ -159,7 +173,7 @@ def summarize(run_dir):
         "run": str(run_dir), "model": meta.get("model"), "dataset": meta.get("dataset"), "reasoning": meta.get("reasoning"),
         "prompt_version": meta.get("prompt_version"),
         "reasoning_effort": meta.get("backend", {}).get("additionalModelRequestFields", {}).get("reasoning_effort"),
-        "messages": n,
+        "messages": n, "skipped": skipped,
         "quality": {"all": quality(*all_), "answered": quality(*answered)},
         "failures": {"rate": sum(kinds.values()) / n if n else None, "by_kind": kinds,
                      "refusal_rate": kinds.get("refusal", 0) / n if n else None,
@@ -192,7 +206,7 @@ def paired(run_a, run_b, resamples=2000):
     if versions[0] != versions[1]:
         raise SystemExit("the two runs use different prompt versions; rerun both with the standardized prompt")
     a, b = read_predictions(run_a), read_predictions(run_b)
-    ids = sorted(set(a) & set(b))
+    ids = sorted(i for i in set(a) & set(b) if not is_skipped(a[i]) and not is_skipped(b[i]))
     if not ids:
         raise SystemExit(f"no shared messages between {run_a} and {run_b}")
     ra, rb = [a[i] for i in ids], [b[i] for i in ids]

@@ -28,14 +28,15 @@ Each Kev model is also run on all four test sets (cross-dataset matrix). Teammat
 - **Reasoning levels: low and high effort.** gpt-oss cannot turn reasoning off. `--reasoning off` sends
   `reasoning_effort: "low"` and `--reasoning on` sends `"high"` (config/models.json). Write "low / high reasoning
   effort" in results, never "off / on".
-- **One standardized question for every model and dataset** (`PROMPT_VERSION = "standard-toxicity-v1"` in
-  `common.py`). `load_items` replaces each record's toxic question in memory. Labels, inputs and the files on disk are
-  unchanged.
-  ```
-  QUESTION: Is this message toxic?
-  Answer true if: Toxic: insults, harassment, hate, slurs, threats, or other rude, demeaning or offensive language directed at a person or group
-  Answer false if: Not toxic: neutral, friendly or on-topic communication
-  ```
+- **One question per dataset, the same for every model** (decided 2026-12-03; `PROMPT_VERSION = "dataset-toxicity-v1"`).
+  The single generic question ("Is this message toxic?", `standard-toxicity-v1`) hurt datasets whose definitions
+  differ from it, e.g. a CONDA-tuned Kev scored F1 below 0.5 on CONDA with ROC-AUC 0.87. Each test set now has its own
+  question in `config/datasets.json` (`toxic_question`), written from and checked against its labeling source:
+  - GameTox: `gametox-kev-tuning/prepare_kev.py` classes plus the test labels (untargeted profanity is class 2, toxic).
+  - LoL: the CONDA-style rubric that produced the labels (`lol-toxicity-review`, branch `llm-labels`, `prompts/conda/rubric.md`).
+  - Jigsaw: `kev-tuning/to_kev.py` question and subtype definitions; toxicity >= 0.5. The "not toxic" line is our wording.
+  - CONDA: the paper's intent classes (Weld et al. 2021, Section 3.3); toxic = E or I.
+  `load_items` replaces each record's toxic question in memory. Labels, inputs and the files on disk are unchanged.
   The LLM system prompt asks for `{"answer": true/false, "confidence": 50-100}` and says to write the confidence in
   digits, not words. The user chose a prompt fix over a lenient parser, so do not make `parse_answer` accept words.
 - **Kev answers only the toxic question** (`run.py --toxic_only`), so it does the same task as the LLM.
@@ -47,8 +48,11 @@ Each Kev model is also run on all four test sets (cross-dataset matrix). Teammat
 
 ## Current state
 
-- **Code**: standardized prompt, prompt-versioned run folders, and `score.paired` refusing to compare runs with
-  different prompt versions. `python -m unittest test_standardized_prompts` passes (4 tests, offline). Today's changes:
+- **All runs so far use `standard-toxicity-v1` or older and cannot pair with `dataset-toxicity-v1`.** Every Kev and
+  gpt-oss run has to be redone (with the owner's approval of time and cost).
+
+- **Code**: dataset-specific questions, prompt-versioned run folders, and `score.paired` refusing to compare runs with
+  different prompt versions. `python -m unittest test_dataset_questions` passes (5 tests, offline). Today's changes:
   - `score.py`: latency is now compute time (`compute_ms`), and `latency_wall_ms` was added.
   - `compare.py`: prefers a `toxic-only` Kev run.
   - `scripts/launch_gpt_oss.sh`: new.
@@ -77,14 +81,14 @@ Each Kev model is also run on all four test sets (cross-dataset matrix). Teammat
    - Runs resume: rerunning the script skips finished messages and retries throttled ones. If credentials expire
      mid-run, the run stops with a ConfigError; ask for `aws login`, then rerun the script.
    - The user approved this spend (about $3.70). Ask again before anything larger.
-2. **Kev runs with the standardized question.** Each model's owner (or their agent) does this on their own AWS GPU
+2. **Kev runs with the dataset questions.** Each model's owner (or their agent) does this on their own AWS GPU
    instance, following `KEV_EVAL_GUIDE.md`:
    - The `checkpoint` is the absolute path of their local Kev run folder (the one with `head.pt`). No Hugging Face:
      `plan_kev_eval.py` refuses anything else.
    - `scripts/eval_kev_all.sh <model>` prints a plan: test sets, estimated time and cost, the models it is compared
      against, and the output folders. It runs nothing until the owner confirms and the command is rerun with
      `--confirmed`. Agents must get that yes for every job.
-   - Each owner copies `runs/<dataset>/<model>-toxic-only-standard-toxicity-v1/` back here.
+   - Each owner copies `runs/<dataset>/<model>-toxic-only-dataset-toxicity-v1/` back here.
    - Expect Kev's scores to drop somewhat, because each model was fine-tuned on its own dataset's wording. Report that.
 3. **Compare and report**: `python compare.py --finetuned <kev> --llm gpt-oss-120b --reasoning off|on --run none` for
    each pair. It writes `runs/<dataset>/comparisons/*.json` and rebuilds `reports/<dataset>.md` and plots. Report
@@ -101,7 +105,7 @@ Each Kev model is also run on all four test sets (cross-dataset matrix). Teammat
    plan gate were checked offline (fake backend; a temporary local checkpoint), but no real Kev run exists yet.
 6. Small items:
    - Add `botocore[crt]` (needed by `aws login` credentials) and `huggingface_hub` to `requirements.txt`.
-   - Update `README.md` for the standardized prompt, low/high effort, compute-time latency, `--toxic_only`, and
+   - Update `README.md` for low/high effort, compute-time latency, `--toxic_only`, and
      gpt-oss as the default LLM.
 
 ## Caveats to carry into the write-up

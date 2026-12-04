@@ -15,12 +15,19 @@
     "gpu": "g6e.xlarge (1x L40S), us-east-2",
     "gpu_usd_per_hour": 1.861
   },
+  "kev-0.8b-gametox": {
+      "kind": "kev",
+      "checkpoint": "/Users/zoujing/Desktop/Stanford/Fall 2026/CS230/Project/gametox-kev-tuning/runs/gametox-kev08b-v1/checkpoint",
+      "dataset": "gametox",
+      "gpu": "g6e.xlarge (1x L40S), us-east-2",
+      "gpu_usd_per_hour": 1.861
+  },
   "kev-0.8b-lol": {
     "kind": "kev",
-    "checkpoint": "CS230-lol/kev-0.8b-lol-toxicity",
+    "checkpoint": "/home/ubuntu/runs/kev-0.8b-lol/checkpoint",
     "dataset": "lol",
-    "gpu": "g5.2xlarge (1x A10G), us-east-2",
-    "gpu_usd_per_hour": 1.212
+    "gpu": "g6e.xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 1.861
   },
   "kev-4b-jigsaw": {
     "kind": "kev",

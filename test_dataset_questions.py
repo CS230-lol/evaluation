@@ -1,4 +1,4 @@
-"""Offline checks for shared prompts, paired samples and run isolation."""
+"""Offline checks for the dataset-specific toxic questions, paired samples and run isolation."""
 import contextlib
 import io
 import json
@@ -14,7 +14,7 @@ import score
 from backends.kev_backend import KevBackend
 
 
-class StandardizedPromptTests(unittest.TestCase):
+class DatasetQuestionTests(unittest.TestCase):
     def test_all_datasets_preserve_inputs_labels_and_other_questions(self):
         for dataset, spec in common.config('datasets').items():
             originals = common.read_jsonl(common.ROOT / spec['path'])
@@ -22,7 +22,7 @@ class StandardizedPromptTests(unittest.TestCase):
             self.assertEqual(len(originals), len(items))
             for index, (original, item) in enumerate(zip(originals, items)):
                 expected = json.loads(json.dumps(original))
-                expected['questions']['toxic'].update(common.TOXIC_QUESTION)
+                expected['questions']['toxic'].update(common.toxic_question(dataset))
                 self.assertEqual(item['record'], expected)
                 self.assertEqual(item['label'], bool(original['questions']['toxic']['label']))
                 self.assertEqual(item['id'], f'{dataset}/{index}')
@@ -37,8 +37,9 @@ class StandardizedPromptTests(unittest.TestCase):
             kev_record = backend.record(item)
             q = kev_record['questions']['toxic']
             prompt = common.user_prompt(item['record'])
-            self.assertEqual(q['instructions'], 'Is this message toxic?')
-            self.assertEqual(q['criteria'], common.TOXIC_QUESTION['criteria'])
+            expected = common.toxic_question(dataset)
+            self.assertEqual(q['instructions'], expected['instructions'])
+            self.assertEqual(q['criteria'], expected['criteria'])
             self.assertIn(f"QUESTION: {q['instructions']}", prompt)
             for answer, criteria in q['criteria'].items():
                 self.assertIn(f'Answer {answer} if: {criteria}', prompt)
@@ -74,7 +75,7 @@ class StandardizedPromptTests(unittest.TestCase):
                 self.assertEqual(len(backend.calls), count)
                 meta = json.loads((path / 'run.json').read_text())
                 self.assertEqual(meta['prompt_version'], common.PROMPT_VERSION)
-                self.assertEqual(meta['prompt']['instructions'], common.TOXIC_QUESTION['instructions'])
+                self.assertEqual(meta['prompt']['instructions'], common.toxic_question('gametox')['instructions'])
                 self.assertEqual(len(common.read_jsonl(path / 'predictions.jsonl')), 3)
             self.assertEqual(len(backend.calls), 6)
             self.assertNotEqual(paths[0], paths[1])
@@ -83,6 +84,18 @@ class StandardizedPromptTests(unittest.TestCase):
             self.assertEqual(score.paired(*paths, resamples=2)['shared_messages'], 3)
             with self.assertRaisesRegex(SystemExit, 'different prompt versions'):
                 score.paired(paths[0], legacy, resamples=2)
+
+    def test_every_dataset_has_its_own_question(self):
+        datasets = common.config('datasets')
+        questions = {d: common.toxic_question(d) for d in datasets}
+        for d, q in questions.items():
+            self.assertTrue(q['instructions'].strip())
+            self.assertTrue(q['criteria']['true'].strip() and q['criteria']['false'].strip())
+        self.assertEqual(len({q['instructions'] for q in questions.values()}), len(datasets))
+        self.assertIn('World of Tanks', questions['gametox']['instructions'])
+        self.assertIn('League of Legends', questions['lol']['instructions'])
+        self.assertIn('Dota 2', questions['conda']['instructions'])
+        self.assertIn('leave the discussion', questions['jigsaw']['instructions'])
 
     def test_reports_name_gpt_oss_effective_effort(self):
         spec = common.model_spec('gpt-oss-120b')

@@ -50,20 +50,22 @@ export AWS_PROFILE=cs230 AWS_REGION=us-east-2
 ```
 
 The Kev side needs a GPU. Run `python run.py --model kev-0.8b-lol` from the kev environment on the GPU box and copy
-`runs/<dataset>/<model>-standard-toxicity-v1/` back. Historical results can still be imported with `import_kev.py` for reference; they use the legacy prompt
-and require a new GPU run before comparison with standardized LLM runs. A full Kev run pairs with any LLM pilot, because the comparison uses the messages that both runs answered.
+`runs/<dataset>/<model>-toxic-only-dataset-toxicity-v1/` back. Historical results can still be imported with `import_kev.py` for reference; they use the legacy prompt
+and require a new GPU run before comparison with current LLM runs. A full Kev run pairs with any LLM pilot, because the comparison uses the messages that both runs answered.
 
 ## Design choices
 
-- **Standardized question for every model and dataset.** `common.load_items` applies `TOXIC_QUESTION` to the
-  toxic question for GameTox, Jigsaw and LoL. Kev and every LLM use "Is this message toxic?", with the shared
-  true/false criteria from the reference. Labels, message/context and other Kev questions are retained.
+- **One question per dataset, the same for every model.** Each test set has its own toxic question, written from that
+  dataset's labeling definition (`toxic_question` in `config/datasets.json`, with its source). `common.load_items`
+  applies it to every record in memory, so Kev and every LLM read the same question for the same message. Labels,
+  message/context and other Kev questions are retained. The definitions really differ: profanity aimed at no one is
+  toxic in GameTox and Jigsaw but not in LoL and CONDA; taunts such as "ez" are toxic in LoL and CONDA.
   LLMs use the same `SYSTEM` message in both reasoning modes and reply with
   JSON: `{"answer": true/false, "confidence": 50-100}`.
-- **Prompt versions.** New run directories end in `-standard-toxicity-v1`; metadata records the prompt and version.
-  Earlier runs and imported historical Kev predictions stay in their original directories, labeled "legacy prompt"
-  in reports. Rerun Kev on its GPU for a comparison under the standardized question. Historical predictions cannot
-  be reused as standardized predictions. Paired scoring rejects different prompt versions.
+- **Prompt versions.** New run directories end in `-dataset-toxicity-v1`; metadata records the prompt and version.
+  Runs with the earlier single generic question ("Is this message toxic?") end in `-standard-toxicity-v1`; older runs
+  and imported historical Kev predictions are labeled "legacy prompt" in reports. Paired scoring rejects different
+  prompt versions, so every model must be rerun under the current version before comparison.
 - **LLM probabilities.** p(toxic) comes from the self-reported confidence: the confidence if the answer is toxic,
   else 1 minus the confidence. Confidences are coarse (mostly 80, 90, 95), so the LLMs' ROC-AUC and PR-AUC rest on a
   few distinct values. Kev's p(toxic) is its calibrated head probability.

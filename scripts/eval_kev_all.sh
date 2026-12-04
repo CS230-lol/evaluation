@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Run one fine-tuned Kev model on the test sets (default: all in config/datasets.json) with the standardized toxic
-# question and only that question (--toxic_only), fp32, one message at a time. Run on the GPU machine, with the kev
+# Run one fine-tuned Kev model on the test sets (default: all in config/datasets.json) with each test set's own toxic
+# question (config/datasets.json) and only that question (--toxic_only), fp32, one message at a time. Run on the GPU machine, with the kev
 # environment's Python. Nothing runs without --confirmed: first show the plan to the model's owner and get a yes.
 #
 #   zsh scripts/eval_kev_all.sh <model>                          # print the plan only (no GPU job)
