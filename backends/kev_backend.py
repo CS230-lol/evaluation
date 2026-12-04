@@ -2,7 +2,8 @@
 
 p_toxic is Kev's probability of "true" for the toxic question, at the temperature stored in the checkpoint (calibrated).
 latency_ms is the wall time of one record (encoding plus the forward pass, one record at a time); cost is that time
-at the instance's on-demand price."""
+at the instance's on-demand price. A record longer than Kev's context is skipped with error "context_overflow"
+(68 CONDA messages; no message in the other test sets)."""
 import copy
 import time
 
@@ -34,9 +35,18 @@ class KevBackend:
         return r
 
     def __call__(self, item):
+        from kev.model import ContextOverflow
+
         record = self.record(item)
         start = time.perf_counter()
-        out = self.predictor(record)
+        try:
+            out = self.predictor(record)
+        except ContextOverflow as e:
+            # The input is longer than Kev's context (max_state, 384 tokens). Kev cannot score it, so the message is
+            # skipped: recorded as done (not retryable) and left out of every metric by score.py (SKIPPED_ERROR).
+            return {"pred": None, "p_toxic": None, "error": f"context_overflow: {e}", "retryable": False,
+                    "input_tokens": getattr(e, "state_tokens", None), "output_tokens": 0, "reasoning_tokens": 0,
+                    "questions_answered": 0, "latency_ms": None, "forward_ms": None, "cost_usd": 0.0}
         wall_ms = 1000 * (time.perf_counter() - start)
         p = out["probabilities"]["toxic"]["true"]
         return {

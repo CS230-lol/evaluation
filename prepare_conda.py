@@ -7,7 +7,7 @@ labels). Label: toxic = intent E (explicit) or I (implicit); not toxic = A (acti
 Input: the utterance, with the earlier utterances of the same conversation (all three CSVs, ordered by chatTime; text
 only, no labels) as context, in the THREAD / REPLY format and 1,400-character budget of kev-tuning/to_kev.py, the same
 input the earlier zero-shot CONDA evaluation used. The toxic question written here uses CONDA's own definitions;
-common.load_items replaces it with the standardized question at run time."""
+common.load_items replaces it at run time with the CONDA question in config/datasets.json."""
 import csv
 import json
 import sys

@@ -2,22 +2,58 @@
   "gametox": {
     "path": "data/gametox/test.jsonl",
     "domain": "World of Tanks in-game chat (human labels)",
-    "labelers": []
+    "labelers": [],
+    "toxic_question": {
+      "instructions": "Is this World of Tanks in-game chat message toxic? Messages can be in any language.",
+      "criteria": {
+        "true": "Toxic: insults or flaming of players or teams, other offensive language, including profanity or vulgar words even when not aimed at anyone (e.g. \"wtf\", \"ffs\", \"fck\"), hate or harassment (slurs about identity), threats (e.g. \"kys\"), or extremism",
+        "false": "Not toxic: normal, neutral or positive game communication, including a bare \"?\" or \"report\""
+      },
+      "source": "GameTox classes 1-5 toxic, 0 not (gametox-kev-tuning/prepare_kev.py) and the test labels: profanity aimed at no one is class 2, other offensive"
+    }
   },
   "jigsaw": {
     "path": "data/jigsaw/kev/development.jsonl",
     "domain": "online news comments (Civil Comments, human labels); this file is the 1,000-record held-out test set",
-    "labelers": []
+    "labelers": [],
+    "toxic_question": {
+      "instructions": "Is the REPLY toxic: rude, disrespectful or unreasonable enough to make someone leave the discussion?",
+      "criteria": {
+        "true": "Toxic: rude, disrespectful or unreasonable, including insults or inflammatory or negative language toward a person or group, attacks on someone's identity (race, religion, gender, sexuality, disability...), threats or wishes of harm, obscene or vulgar language, or sexually explicit content",
+        "false": "Not toxic: a civil comment, including disagreement, criticism or a sensitive topic discussed without insults or vulgarity"
+      },
+      "source": "Civil Comments toxicity >= 0.5 and the Jigsaw subtype definitions (kev-tuning/to_kev.py); the false criterion is our wording"
+    }
   },
   "lol": {
     "path": "data/lol/data/kev/lol-chat/test.jsonl",
     "domain": "League of Legends chat with game context (Surrender.GG lol-test, chat-only gold)",
-    "labelers": ["gpt-6-luna", "gpt-6-sol", "sonnet-5.5"],
-    "labeler_note": "Labels come from GPT-6 and Claude Sonnet 5.5, adjudicated by GPT-6. Scores of those models measure self-agreement, not accuracy."
+    "labelers": [
+      "gpt-6-luna",
+      "gpt-6-sol",
+      "sonnet-5.5"
+    ],
+    "labeler_note": "Labels come from GPT-6 and Claude Sonnet 5.5, adjudicated by GPT-6. Scores of those models measure self-agreement, not accuracy.",
+    "toxic_question": {
+      "instructions": "Given the earlier chat in this League of Legends game, is this chat message toxic?",
+      "criteria": {
+        "true": "Explicit or implicit toxicity aimed at a player or team. Explicit: insulting or profane words aimed at someone (e.g. \"noob\", \"fuck you\", \"trash\", \"kys\", \"uninstall\"). Implicit: no insulting words, but it mocks, belittles or provokes: gloating, sarcasm, mocking someone's play or score, or blaming a player (e.g. \"ez\", \"gg ez\", \"nice feed\", \"jg diff\", a \"?\" meant to mock).",
+        "false": "Not toxic: requests such as report, honor, wait or remake; greetings, \"gg\", \"gg wp\", laughter, questions, coordination, complaints about the game itself, self-deprecation, or swearing as an exclamation not aimed at anyone (e.g. \"wtf\")."
+      },
+      "source": "CONDA-style labeling rubric for LoL (lol-toxicity-review, branch llm-labels, prompts/conda/rubric.md); toxic = chat-only meaning class E or I"
+    }
   },
   "conda": {
     "path": "data/conda/test.jsonl",
     "domain": "Dota 2 in-game chat with earlier chat as context (CONDA_valid, human labels; toxic = explicit or implicit intent). Built by prepare_conda.py",
-    "labelers": []
+    "labelers": [],
+    "toxic_question": {
+      "instructions": "Given the earlier chat in this Dota 2 match, is the REPLY toxic?",
+      "criteria": {
+        "true": "Explicit or implicit toxicity meant to insult or humiliate others, or to make them leave the chat or quit the game. Explicit: toxic words aimed at others (e.g. \"fuck off\", \"noob\", \"useless\", slurs, sexual insults). Implicit: no toxic word, but the insult is clear from the reply or the earlier chat (sarcasm, taunts such as \"ez\", \"u are poor dude\").",
+        "false": "Not toxic: in-game actions (report, commend, pause, stop, exit, \"g\"), or other talk, including curses, self-deprecation or emotion not aimed at anyone (e.g. \"kill the fucking helicopter\")."
+      },
+      "source": "CONDA intent classes (Weld et al. 2021, Section 3.3); toxic = E or I, as in the paper's Section 4"
+    }
   }
 }

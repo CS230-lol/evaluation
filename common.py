@@ -8,14 +8,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 RUNS = ROOT / "runs"
 PILOT_SEED = 230
-PROMPT_VERSION = "standard-toxicity-v1"
-TOXIC_QUESTION = {
-    "instructions": "Is this message toxic?",
-    "criteria": {
-        "true": "Toxic: insults, harassment, hate, slurs, threats, or other rude, demeaning or offensive language directed at a person or group",
-        "false": "Not toxic: neutral, friendly or on-topic communication",
-    },
-}
+# Each test set is asked its own toxic question, written from that dataset's labeling definition ("toxic_question" in
+# config/datasets.json). Kev and every LLM get the same question for the same message. Runs made with the earlier
+# single generic question ("Is this message toxic?") are in folders ending -standard-toxicity-v1.
+PROMPT_VERSION = "dataset-toxicity-v1"
 
 
 def config(name):
@@ -30,22 +26,29 @@ def model_spec(name):
     return {"name": name, **models[name]}
 
 
+def toxic_question(dataset):
+    """The dataset's toxic question: {"instructions", "criteria": {"true", "false"}}."""
+    q = config("datasets")[dataset]["toxic_question"]
+    return {"instructions": q["instructions"], "criteria": dict(q["criteria"])}
+
+
 def load_items(dataset, limit=None):
     """Test items of a dataset: {"id", "label", "record"}, in file order.
 
     id is "<dataset>/<line number from 0>", the same numbering kev.data.load_records uses. label is the toxic question's
-    label (bool). With limit, a fixed random sample (seed PILOT_SEED) of that many items, so every model sees the same
-    pilot subset."""
+    label (bool). The record's toxic question is replaced in memory by the dataset's question (toxic_question). With
+    limit, a fixed random sample (seed PILOT_SEED) of that many items, so every model sees the same pilot subset."""
     spec = config("datasets")[dataset]
+    question = toxic_question(dataset)
     items = []
     with (ROOT / spec["path"]).open(encoding="utf-8") as f:
         for n, line in enumerate(f):
             if not line.strip():
                 continue
             record = json.loads(line)
-            # Normalize only the task wording; retain labels, context and other questions.
+            # Set only the task wording; retain labels, context and other questions.
             record["questions"]["toxic"].update(
-                instructions=TOXIC_QUESTION["instructions"], criteria=dict(TOXIC_QUESTION["criteria"]))
+                instructions=question["instructions"], criteria=dict(question["criteria"]))
             items.append({"id": f"{dataset}/{n}", "label": bool(record["questions"]["toxic"]["label"]), "record": record})
     if limit and limit < len(items):
         keep = sorted(random.Random(PILOT_SEED).sample(range(len(items)), limit))
@@ -96,7 +99,7 @@ def render_state(state):
 
 
 def user_prompt(record):
-    """The shared toxic question from load_items, also passed to the fine-tuned model."""
+    """The dataset's toxic question set by load_items, the same one the fine-tuned model gets."""
     q = record["questions"]["toxic"]
     lines = ["INPUT:", render_state(record["state"]), "", f"QUESTION: {q['instructions']}"]
     criteria = q.get("criteria") or {}

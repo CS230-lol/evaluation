@@ -84,8 +84,11 @@ class ClaudeBackend:
 
 
 class ConverseBackend:
+    # InvalidSignatureException: a signed request sent more than 5 minutes late (e.g. the laptop slept); a later
+    # attempt signs it again.
     RETRYABLE = {"ThrottlingException", "ServiceUnavailableException", "InternalServerException",
-                 "ModelTimeoutException", "ModelNotReadyException", "ServiceQuotaExceededException"}
+                 "ModelTimeoutException", "ModelNotReadyException", "ServiceQuotaExceededException",
+                 "InvalidSignatureException"}
 
     def __init__(self, spec, reasoning, effort=None, region="us-east-2", concurrency=8):
         import boto3
@@ -107,17 +110,27 @@ class ConverseBackend:
         from botocore.exceptions import ClientError
 
         start = time.perf_counter()
-        try:
-            resp = self.client.converse(
-                modelId=self.spec["model_id"], system=[{"text": SYSTEM}],
-                messages=[{"role": "user", "content": [{"text": user_prompt(item["record"])}]}],
-                inferenceConfig={"maxTokens": self.max_tokens}, **self.fields)
-        except ClientError as e:
-            code = e.response.get("Error", {}).get("Code", "")
-            if code in self.RETRYABLE:
-                return {"pred": None, "p_toxic": None, "error": f"{code}: {e}", "retryable": True,
-                        "latency_ms": 1000 * (time.perf_counter() - start)}
-            raise ConfigError(f"{self.spec['model_id']}: {code}: {e}") from e
+        for signature_retries in range(3):
+            try:
+                # Each SDK call signs a fresh request. A delayed request's signature
+                # can expire even while the underlying AWS session remains valid.
+                resp = self.client.converse(
+                    modelId=self.spec["model_id"], system=[{"text": SYSTEM}],
+                    messages=[{"role": "user", "content": [{"text": user_prompt(item["record"])}]}],
+                    inferenceConfig={"maxTokens": self.max_tokens}, **self.fields)
+                break
+            except ClientError as e:
+                error = e.response.get("Error", {})
+                code = error.get("Code", "")
+                expired_signature = (code == "InvalidSignatureException" and
+                                     "Signature expired:" in error.get("Message", ""))
+                if expired_signature and signature_retries < 2:
+                    continue
+                if code in self.RETRYABLE or expired_signature:
+                    return {"pred": None, "p_toxic": None, "error": f"{code}: {e}", "retryable": True,
+                            "signature_retries": signature_retries,
+                            "latency_ms": 1000 * (time.perf_counter() - start)}
+                raise ConfigError(f"{self.spec['model_id']}: {code}: {e}") from e
         latency_ms = 1000 * (time.perf_counter() - start)
         content = resp["output"]["message"]["content"]
         text = "".join(c.get("text", "") for c in content)
@@ -128,6 +141,7 @@ class ConverseBackend:
         return {
             **finish(text, stop, stop in ("guardrail_intervened", "content_filtered")),
             "p_method": "self_reported", "raw_output": text, "reasoning_text": reasoning or None,
+            "signature_retries": signature_retries,
             "stop_reason": stop,
             "input_tokens": u.get("inputTokens"), "output_tokens": u.get("outputTokens"),
             "reasoning_tokens": None,   # Converse reports one output count, reasoning included

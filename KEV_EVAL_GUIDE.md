@@ -30,17 +30,22 @@ Every model runs on every test set:
 
 ## The fixed setup: do not change it
 
-Every model gets the same input and question, and only that question:
+Each test set has its own toxic question, written from that dataset's labeling definition. Every model (each Kev
+model and gpt-oss) gets the same input and the same question for a given test set, and only that question. The four
+questions are in `config/datasets.json` (`toxic_question`); for example, GameTox:
 
 ```
-QUESTION: Is this message toxic?
-Answer true if: Toxic: insults, harassment, hate, slurs, threats, or other rude, demeaning or offensive language directed at a person or group
-Answer false if: Not toxic: neutral, friendly or on-topic communication
+QUESTION: Is this World of Tanks in-game chat message toxic? Messages can be in any language.
+Answer true if: Toxic: insults or flaming of players or teams, other offensive language, including profanity or vulgar words even when not aimed at anyone (e.g. "wtf", "ffs", "fck"), hate or harassment (slurs about identity), threats (e.g. "kys"), or extremism
+Answer false if: Not toxic: normal, neutral or positive game communication, including a bare "?" or "report"
 ```
 
-- The question is set in `common.py` (`TOXIC_QUESTION`, `PROMPT_VERSION = "standard-toxicity-v1"`) and applied as each
-  test file is read. Do not edit `common.py` or the files in `data/`. Runs with a different prompt version cannot be
-  compared; the scoring refuses.
+- `common.load_items` applies the test set's question as each file is read (`PROMPT_VERSION = "dataset-toxicity-v1"`).
+  Do not edit `config/datasets.json`, `common.py` or the files in `data/`. Runs with a different prompt version cannot
+  be compared; the scoring refuses.
+- Your model is asked another test set's question on that test set, not the question it was trained on. That is the
+  point of the cross-dataset matrix: the label definitions differ (for example, profanity aimed at no one is toxic in
+  GameTox and Jigsaw, not toxic in LoL and CONDA).
 - The scripts already apply the rest of the setup:
   - toxic question only (`--toxic_only`);
   - fp32, one message at a time;
@@ -130,7 +135,7 @@ Order of jobs:
 
 ## 4. Check and send back your results
 
-Each test set gets a folder `runs/<dataset>/<model>-toxic-only-standard-toxicity-v1/` with:
+Each test set gets a folder `runs/<dataset>/<model>-toxic-only-dataset-toxicity-v1/` with:
 - `predictions.jsonl`: one row per message, with the label, p(toxic), prediction, GPU forward time (`forward_ms`),
   wall time (`latency_ms`) and cost.
 - `run.json`: the checkpoint, GPU, prompt version and timing of each session.
@@ -144,7 +149,7 @@ table with `python matrix.py`:
 
 ```bash
 for d in gametox lol jigsaw conda; do
-  rsync -a <instance>:~/evaluation/runs/$d/kev-4b-conda-toxic-only-standard-toxicity-v1 "<project>/evaluation/runs/$d/"
+  rsync -a <instance>:~/evaluation/runs/$d/kev-4b-conda-toxic-only-dataset-toxicity-v1 "<project>/evaluation/runs/$d/"
 done
 ```
 
@@ -179,7 +184,7 @@ You are running GPU jobs on your owner's AWS account. Follow these rules exactly
    - Estimated time: ~<total> (<set> ~<t>, ...); estimate from <default rate | this model's smoke test>, could be 0.5x-2x
    - Evaluated against: <other Kev models> on the same test sets; gpt-oss-120b (low and high effort) on <own set>
    - GPU: <instance type>, ~$<cost> of GPU time
-   - Results: runs/<set>/<model>-toxic-only-standard-toxicity-v1/ ...
+   - Results: runs/<set>/<model>-toxic-only-dataset-toxicity-v1/ ...
    Reply yes to start.
    ```
 4. **Do not change the setup.** Do not edit `common.py`, `data/` or the run flags. Do not use `--kev_dtype bf16` or
@@ -213,6 +218,6 @@ the one it was fine-tuned on. Expect the diagonal to be highest. Report this cav
 | `unknown model 'kev-…'` | The name in the command doesn't match a key in `config/models.json`. |
 | CUDA out of memory | Use a bigger instance and update the config. Don't switch to bf16 for results. |
 | The run stopped partway | Print the plan again, confirm, rerun: it resumes. `matrix.py` lists incomplete runs at the top. |
-| `different prompt versions` from `score.py` / `compare.py` | One run was made before the standardized question. Rerun it with the current `common.py`. |
+| `different prompt versions` from `score.py` / `compare.py` | One run was made with an earlier question (for example `standard-toxicity-v1`). Rerun it with the current code. |
 
 Questions about the pipeline itself: see `README.md` (design choices) and `HANDOFF.md` (current status).
