@@ -1,0 +1,41 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T09:06:31+00:00",
+      "wall_seconds": 103.6,
+      "messages": 2729,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-0.8b-conda",
+  "dataset": "lol",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Given the earlier chat in this League of Legends game, is this chat message toxic?",
+    "criteria": {
+      "true": "Explicit or implicit toxicity aimed at a player or team. Explicit: insulting or profane words aimed at someone (e.g. \"noob\", \"fuck you\", \"trash\", \"kys\", \"uninstall\"). Implicit: no insulting words, but it mocks, belittles or provokes: gloating, sarcasm, mocking someone's play or score, or blaming a player (e.g. \"ez\", \"gg ez\", \"nice feed\", \"jg diff\", a \"?\" meant to mock).",
+      "false": "Not toxic: requests such as report, honor, wait or remake; greetings, \"gg\", \"gg wp\", laughter, questions, coordination, complaints about the game itself, self-deprecation, or swearing as an exclamation not aimed at anyone (e.g. \"wtf\")."
+    }
+  },
+  "backend": {
+    "checkpoint": "/runs/kev08b-conda-v1/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "temperature": 1.319507910772894,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/runs/kev08b-conda-v1/checkpoint",
+    "dataset": "conda",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  }
+}
