@@ -1,0 +1,84 @@
+{
+  "runs": [
+    {
+      "run": "runs/lol/kev-0.8b-conda-toxic-only-dataset-toxicity-v1",
+      "model": "kev-0.8b-conda",
+      "dataset": "lol",
+      "reasoning": null,
+      "prompt_version": "dataset-toxicity-v1",
+      "reasoning_effort": null,
+      "messages": 2729,
+      "skipped": 0,
+      "quality": {
+        "all": {
+          "n": 2729,
+          "positives": 913,
+          "accuracy": 0.6899963356540857,
+          "precision": 0.5496296296296296,
+          "recall": 0.4063526834611172,
+          "f1": 0.4672544080604534,
+          "macro_f1": 0.6243248784488313,
+          "roc_auc": 0.7094953703480321,
+          "pr_auc": 0.5353149108791413,
+          "confusion": {
+            "tp": 371,
+            "fp": 304,
+            "fn": 542,
+            "tn": 1512
+          },
+          "brier": 0.20654950434852226,
+          "ece": 0.04059859011670355
+        },
+        "answered": {
+          "n": 2729,
+          "positives": 913,
+          "accuracy": 0.6899963356540857,
+          "precision": 0.5496296296296296,
+          "recall": 0.4063526834611172,
+          "f1": 0.4672544080604534,
+          "macro_f1": 0.6243248784488313,
+          "roc_auc": 0.7094953703480321,
+          "pr_auc": 0.5353149108791413,
+          "confusion": {
+            "tp": 371,
+            "fp": 304,
+            "fn": 542,
+            "tn": 1512
+          },
+          "brier": 0.20654950434852226,
+          "ece": 0.04059859011670355
+        }
+      },
+      "failures": {
+        "rate": 0.0,
+        "by_kind": {},
+        "refusal_rate": 0.0,
+        "parse_failure_rate": 0.0
+      },
+      "cost": {
+        "total_usd": 0.05533386318254171,
+        "per_1k_messages_usd": 0.020276241547285346,
+        "mean_input_tokens": 358.64785635764014,
+        "mean_output_tokens": 0
+      },
+      "latency_ms": {
+        "p50": 36.0869670000028,
+        "p95": 37.13988199999889,
+        "mean": 36.56049799010634,
+        "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+      },
+      "latency_wall_ms": {
+        "p50": 36.94483400000337,
+        "p95": 38.07246680000134,
+        "mean": 37.433061318065256,
+        "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+      },
+      "throughput": {
+        "messages_per_second": 26.341698841698843,
+        "concurrency": [
+          1
+        ]
+      }
+    }
+  ]
+}

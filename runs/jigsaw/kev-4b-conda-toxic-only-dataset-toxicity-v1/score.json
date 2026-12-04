@@ -1,0 +1,84 @@
+{
+  "runs": [
+    {
+      "run": "runs/jigsaw/kev-4b-conda-toxic-only-dataset-toxicity-v1",
+      "model": "kev-4b-conda",
+      "dataset": "jigsaw",
+      "reasoning": null,
+      "prompt_version": "dataset-toxicity-v1",
+      "reasoning_effort": null,
+      "messages": 1000,
+      "skipped": 0,
+      "quality": {
+        "all": {
+          "n": 1000,
+          "positives": 500,
+          "accuracy": 0.794,
+          "precision": 0.8356164383561644,
+          "recall": 0.732,
+          "f1": 0.7803837953091685,
+          "macro_f1": 0.7932050803287838,
+          "roc_auc": 0.886092,
+          "pr_auc": 0.8922031754047873,
+          "confusion": {
+            "tp": 366,
+            "fp": 72,
+            "fn": 134,
+            "tn": 428
+          },
+          "brier": 0.13934681427266526,
+          "ece": 0.02526946520386263
+        },
+        "answered": {
+          "n": 1000,
+          "positives": 500,
+          "accuracy": 0.794,
+          "precision": 0.8356164383561644,
+          "recall": 0.732,
+          "f1": 0.7803837953091685,
+          "macro_f1": 0.7932050803287838,
+          "roc_auc": 0.886092,
+          "pr_auc": 0.8922031754047873,
+          "confusion": {
+            "tp": 366,
+            "fp": 72,
+            "fn": 134,
+            "tn": 428
+          },
+          "brier": 0.13934681427266526,
+          "ece": 0.02526946520386263
+        }
+      },
+      "failures": {
+        "rate": 0.0,
+        "by_kind": {},
+        "refusal_rate": 0.0,
+        "parse_failure_rate": 0.0
+      },
+      "cost": {
+        "total_usd": 0.04680796438662748,
+        "per_1k_messages_usd": 0.04680796438662748,
+        "mean_input_tokens": 226.841,
+        "mean_output_tokens": 0
+      },
+      "latency_ms": {
+        "p50": 80.26033199996618,
+        "p95": 133.40479450013163,
+        "mean": 85.56229487300084,
+        "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+      },
+      "latency_wall_ms": {
+        "p50": 81.03619300004539,
+        "p95": 134.64410894994217,
+        "mean": 86.41470348300459,
+        "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+      },
+      "throughput": {
+        "messages_per_second": 11.481056257175661,
+        "concurrency": [
+          1
+        ]
+      }
+    }
+  ]
+}
