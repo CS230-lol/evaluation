@@ -30,6 +30,21 @@
     "gpu_usd_per_hour": 2.24208
   },
 
+  "kev-4b-conda": {
+    "kind": "kev",
+    "checkpoint": "/runs/kev4b-conda-v1/checkpoint",
+    "dataset": "conda",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  },
+  "kev-0.8b-conda": {
+    "kind": "kev",
+    "checkpoint": "/runs/kev08b-conda-v1/checkpoint",
+    "dataset": "conda",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  },
+
   "sonnet-5.5": {
     "kind": "claude",
     "model_id": "us.anthropic.claude-sonnet-5-5",

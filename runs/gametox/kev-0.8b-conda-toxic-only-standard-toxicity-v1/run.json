@@ -1,0 +1,41 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T01:31:13+00:00",
+      "wall_seconds": 195.2,
+      "messages": 5375,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-0.8b-conda",
+  "dataset": "gametox",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "standard-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Is this message toxic?",
+    "criteria": {
+      "true": "Toxic: insults, harassment, hate, slurs, threats, or other rude, demeaning or offensive language directed at a person or group",
+      "false": "Not toxic: neutral, friendly or on-topic communication"
+    }
+  },
+  "backend": {
+    "checkpoint": "/runs/kev08b-conda-v1/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "temperature": 1.319507910772894,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/runs/kev08b-conda-v1/checkpoint",
+    "dataset": "conda",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  }
+}
