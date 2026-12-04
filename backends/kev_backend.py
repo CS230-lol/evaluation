@@ -3,7 +3,7 @@
 p_toxic is Kev's probability of "true" for the toxic question, at the temperature stored in the checkpoint (calibrated).
 latency_ms is the wall time of one record (encoding plus the forward pass, one record at a time); cost is that time
 at the instance's on-demand price. A record longer than Kev's context is skipped with error "context_overflow"
-(68 CONDA messages; no message in the other test sets).
+(68 CONDA messages with the test set's input; none with state_format reply_only; no message in the other test sets).
 
 A model entry with "state_format": "reply_only" (config/models.json) is given each message alone instead of the test
 set's input: see reply_only."""

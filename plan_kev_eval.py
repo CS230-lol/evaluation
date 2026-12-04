@@ -147,7 +147,8 @@ def main():
              f"GPU:         {gpu or 'not detected (no nvidia-smi)'}; EC2 instance: {instance or 'not detected'}; "
              f"config says: {spec.get('gpu', '?')} at ${price}/h",
              f"Setup:       prompt {PROMPT_VERSION}, toxic question only, fp32, one message at a time, threshold 0.5",
-             *([f"Input:       each message alone, \"REPLY:\\n\" + message, not the test set's input (state_format "
+             *([f"Input:       each message alone, \"REPLY:\\n\" + message, ' [SEPA] ' written ' / ' as in CONDA training, "
+                f"not the test set's input (state_format "
                 f"{state_format}; see config/models.json _notes)"] if state_fn else []),
              "",
              "Test sets:"]
