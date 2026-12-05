@@ -1,0 +1,41 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T08:12:27+00:00",
+      "wall_seconds": 54.8,
+      "messages": 1000,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-0.8b-gametox",
+  "dataset": "jigsaw",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Is the REPLY toxic: rude, disrespectful or unreasonable enough to make someone leave the discussion?",
+    "criteria": {
+      "true": "Toxic: rude, disrespectful or unreasonable, including insults or inflammatory or negative language toward a person or group, attacks on someone's identity (race, religion, gender, sexuality, disability...), threats or wishes of harm, obscene or vulgar language, or sexually explicit content",
+      "false": "Not toxic: a civil comment, including disagreement, criticism or a sensitive topic discussed without insults or vulgarity"
+    }
+  },
+  "backend": {
+    "checkpoint": "/home/ubuntu/runs/gametox-kev08b-v1/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "g6e.xlarge (1x L40S), us-east-2",
+    "temperature": 1.6245047927124707,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/gametox-kev08b-v1/checkpoint",
+    "dataset": "gametox",
+    "gpu": "g6e.xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 1.861
+  }
+}

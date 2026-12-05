@@ -1,0 +1,82 @@
+{
+  "run": "/Users/zoujing/Desktop/Stanford/Fall 2026/CS230/Project/evaluation/runs/jigsaw/gpt-oss-120b-reasoning-off-dataset-toxicity-v1",
+  "model": "gpt-oss-120b",
+  "dataset": "jigsaw",
+  "reasoning": "off",
+  "prompt_version": "dataset-toxicity-v1",
+  "reasoning_effort": "low",
+  "messages": 1000,
+  "skipped": 0,
+  "quality": {
+    "all": {
+      "n": 1000,
+      "positives": 500,
+      "accuracy": 0.782,
+      "precision": 0.7877551020408163,
+      "recall": 0.772,
+      "f1": 0.7797979797979798,
+      "macro_f1": 0.781978197819782,
+      "roc_auc": 0.83835,
+      "pr_auc": 0.8091965919780818,
+      "confusion": {
+        "tp": 386,
+        "fp": 104,
+        "fn": 114,
+        "tn": 396
+      },
+      "brier": 0.17611090000000001,
+      "ece": 0.12228999999999993
+    },
+    "answered": {
+      "n": 996,
+      "positives": 498,
+      "accuracy": 0.7831325301204819,
+      "precision": 0.7877551020408163,
+      "recall": 0.7751004016064257,
+      "f1": 0.7813765182186235,
+      "macro_f1": 0.783118537993774,
+      "roc_auc": 0.838798970984339,
+      "pr_auc": 0.8094867955536263,
+      "confusion": {
+        "tp": 386,
+        "fp": 104,
+        "fn": 112,
+        "tn": 394
+      },
+      "brier": 0.17581415662650604,
+      "ece": 0.12278112449799189
+    }
+  },
+  "failures": {
+    "rate": 0.004,
+    "by_kind": {
+      "parse_error": 4
+    },
+    "refusal_rate": 0.0,
+    "parse_failure_rate": 0.004
+  },
+  "cost": {
+    "total_usd": 0.10641975,
+    "per_1k_messages_usd": 0.10641975,
+    "mean_input_tokens": 410.893,
+    "mean_output_tokens": 74.643
+  },
+  "latency_ms": {
+    "p50": 451.0,
+    "p95": 879.5,
+    "mean": 510.0050200803213,
+    "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+  },
+  "latency_wall_ms": {
+    "p50": 534.1033125005197,
+    "p95": 969.421104506182,
+    "mean": 599.0973565110389,
+    "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+  },
+  "throughput": {
+    "messages_per_second": 13.245033112582782,
+    "concurrency": [
+      8
+    ]
+  }
+}

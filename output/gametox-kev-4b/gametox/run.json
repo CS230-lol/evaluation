@@ -1,0 +1,41 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T07:40:25+00:00",
+      "wall_seconds": 339.8,
+      "messages": 5375,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-4b-gametox",
+  "dataset": "gametox",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Is this World of Tanks in-game chat message toxic? Messages can be in any language.",
+    "criteria": {
+      "true": "Toxic: insults or flaming of players or teams, other offensive language, including profanity or vulgar words even when not aimed at anyone (e.g. \"wtf\", \"ffs\", \"fck\"), hate or harassment (slurs about identity), threats (e.g. \"kys\"), or extremism",
+      "false": "Not toxic: normal, neutral or positive game communication, including a bare \"?\" or \"report\""
+    }
+  },
+  "backend": {
+    "checkpoint": "/home/ubuntu/runs/gametox-kev4b-v1/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "g6e.xlarge (1x L40S), us-east-2",
+    "temperature": 1.5157165665103978,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/gametox-kev4b-v1/checkpoint",
+    "dataset": "gametox",
+    "gpu": "g6e.xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 1.861
+  }
+}

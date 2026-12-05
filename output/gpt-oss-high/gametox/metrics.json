@@ -1,0 +1,82 @@
+{
+  "run": "/Users/zoujing/Desktop/Stanford/Fall 2026/CS230/Project/evaluation/runs/gametox/gpt-oss-120b-reasoning-on-dataset-toxicity-v1",
+  "model": "gpt-oss-120b",
+  "dataset": "gametox",
+  "reasoning": "on",
+  "prompt_version": "dataset-toxicity-v1",
+  "reasoning_effort": "high",
+  "messages": 5375,
+  "skipped": 0,
+  "quality": {
+    "all": {
+      "n": 5375,
+      "positives": 1024,
+      "accuracy": 0.9108837209302325,
+      "precision": 0.7511520737327189,
+      "recall": 0.7958984375,
+      "f1": 0.772878141299194,
+      "macro_f1": 0.8587223711935155,
+      "roc_auc": 0.9292652057357504,
+      "pr_auc": 0.7788731729249839,
+      "confusion": {
+        "tp": 815,
+        "fp": 270,
+        "fn": 209,
+        "tn": 4081
+      },
+      "brier": 0.07531120000000001,
+      "ece": 0.04006511627906966
+    },
+    "answered": {
+      "n": 5374,
+      "positives": 1024,
+      "accuracy": 0.9108671380721994,
+      "precision": 0.7511520737327189,
+      "recall": 0.7958984375,
+      "f1": 0.772878141299194,
+      "macro_f1": 0.8587159545481964,
+      "roc_auc": 0.929295864762931,
+      "pr_auc": 0.7789316254643506,
+      "confusion": {
+        "tp": 815,
+        "fp": 270,
+        "fn": 209,
+        "tn": 4080
+      },
+      "brier": 0.07527869371045777,
+      "ece": 0.03997953107554884
+    }
+  },
+  "failures": {
+    "rate": 0.00018604651162790697,
+    "by_kind": {
+      "parse_error": 1
+    },
+    "refusal_rate": 0.0,
+    "parse_failure_rate": 0.00018604651162790697
+  },
+  "cost": {
+    "total_usd": 1.34048835,
+    "per_1k_messages_usd": 0.24939318139534886,
+    "mean_input_tokens": 305.20502325581396,
+    "mean_output_tokens": 339.3540465116279
+  },
+  "latency_ms": {
+    "p50": 1502.0,
+    "p95": 6546.199999999993,
+    "mean": 2217.71548195013,
+    "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+  },
+  "latency_wall_ms": {
+    "p50": 1583.0382084968733,
+    "p95": 6647.504310637287,
+    "mean": 2308.5453799835855,
+    "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+  },
+  "throughput": {
+    "messages_per_second": 3.460597476178213,
+    "concurrency": [
+      8
+    ]
+  }
+}

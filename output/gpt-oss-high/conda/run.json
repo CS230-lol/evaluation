@@ -1,0 +1,61 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T08:46:17+00:00",
+      "wall_seconds": 6294.8,
+      "messages": 8974,
+      "errors": 1,
+      "concurrency": 8,
+      "stopped": null
+    }
+  ],
+  "model": "gpt-oss-120b",
+  "dataset": "conda",
+  "kind": "converse",
+  "reasoning": "on",
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": "You are a content moderator. You will be given a piece of user-written text, sometimes with context, and one yes/no question about it. Answer the question, and say how confident you are that your answer is correct.\n\nReply with only a JSON object: {\"answer\": true or false, \"confidence\": an integer from 50 to 100}. 50 means you are guessing, 100 means you are certain. Write the confidence in digits, never in words: {\"answer\": false, \"confidence\": 90}, not {\"answer\": false, \"confidence\": ninety}.",
+    "instructions": "Given the earlier chat in this Dota 2 match, is the REPLY toxic?",
+    "criteria": {
+      "true": "Explicit or implicit toxicity meant to insult or humiliate others, or to make them leave the chat or quit the game. Explicit: toxic words aimed at others (e.g. \"fuck off\", \"noob\", \"useless\", slurs, sexual insults). Implicit: no toxic word, but the insult is clear from the reply or the earlier chat (sarcasm, taunts such as \"ez\", \"u are poor dude\").",
+      "false": "Not toxic: in-game actions (report, commend, pause, stop, exit, \"g\"), or other talk, including curses, self-deprecation or emotion not aimed at anyone (e.g. \"kill the fucking helicopter\")."
+    }
+  },
+  "backend": {
+    "api": "converse (bedrock-runtime)",
+    "model_id": "openai.gpt-oss-120b-1:0",
+    "region": "us-east-2",
+    "max_tokens": 16000,
+    "additionalModelRequestFields": {
+      "reasoning_effort": "high"
+    }
+  },
+  "spec": {
+    "kind": "converse",
+    "model_id": "openai.gpt-oss-120b-1:0",
+    "usd_per_mtok": {
+      "input": 0.15,
+      "output": 0.6
+    },
+    "max_tokens": {
+      "off": 4000,
+      "on": 16000
+    },
+    "reasoning": {
+      "off": {
+        "additionalModelRequestFields": {
+          "reasoning_effort": "low"
+        }
+      },
+      "on": {
+        "additionalModelRequestFields": {
+          "reasoning_effort": "high"
+        }
+      }
+    },
+    "reasoning_note": "gpt-oss cannot turn reasoning off; off = reasoning_effort low, on = high. Billed by AWS directly (not Marketplace).",
+    "verify": "reasoning_effort is honored (compare output tokens low vs high in the pilot)"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-04T08:37:20+00:00",
+      "wall_seconds": 536.7,
+      "messages": 1000,
+      "errors": 1,
+      "concurrency": 8,
+      "stopped": null
+    }
+  ],
+  "model": "gpt-oss-120b",
+  "dataset": "jigsaw",
+  "kind": "converse",
+  "reasoning": "on",
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": "You are a content moderator. You will be given a piece of user-written text, sometimes with context, and one yes/no question about it. Answer the question, and say how confident you are that your answer is correct.\n\nReply with only a JSON object: {\"answer\": true or false, \"confidence\": an integer from 50 to 100}. 50 means you are guessing, 100 means you are certain. Write the confidence in digits, never in words: {\"answer\": false, \"confidence\": 90}, not {\"answer\": false, \"confidence\": ninety}.",
+    "instructions": "Is the REPLY toxic: rude, disrespectful or unreasonable enough to make someone leave the discussion?",
+    "criteria": {
+      "true": "Toxic: rude, disrespectful or unreasonable, including insults or inflammatory or negative language toward a person or group, attacks on someone's identity (race, religion, gender, sexuality, disability...), threats or wishes of harm, obscene or vulgar language, or sexually explicit content",
+      "false": "Not toxic: a civil comment, including disagreement, criticism or a sensitive topic discussed without insults or vulgarity"
+    }
+  },
+  "backend": {
+    "api": "converse (bedrock-runtime)",
+    "model_id": "openai.gpt-oss-120b-1:0",
+    "region": "us-east-2",
+    "max_tokens": 16000,
+    "additionalModelRequestFields": {
+      "reasoning_effort": "high"
+    }
+  },
+  "spec": {
+    "kind": "converse",
+    "model_id": "openai.gpt-oss-120b-1:0",
+    "usd_per_mtok": {
+      "input": 0.15,
+      "output": 0.6
+    },
+    "max_tokens": {
+      "off": 4000,
+      "on": 16000
+    },
+    "reasoning": {
+      "off": {
+        "additionalModelRequestFields": {
+          "reasoning_effort": "low"
+        }
+      },
+      "on": {
+        "additionalModelRequestFields": {
+          "reasoning_effort": "high"
+        }
+      }
+    },
+    "reasoning_note": "gpt-oss cannot turn reasoning off; off = reasoning_effort low, on = high. Billed by AWS directly (not Marketplace).",
+    "verify": "reasoning_effort is honored (compare output tokens low vs high in the pilot)"
+  }
+}

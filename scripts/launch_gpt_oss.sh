@@ -28,7 +28,7 @@ logs = root / 'logs'
 logs.mkdir(exist_ok=True)
 worker = '''
 set -eu
-for dataset in gametox lol jigsaw; do
+for dataset in gametox lol jigsaw conda; do
   print -r -- "=== $(date -u +%FT%TZ) $dataset effort $2"
   .venv/bin/python -u run.py --model gpt-oss-120b --dataset "$dataset" --reasoning "$1" --concurrency 8 --max_cost 5
 done
