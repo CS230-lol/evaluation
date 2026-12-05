@@ -1,0 +1,83 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-05T04:10:18+00:00",
+      "wall_seconds": 22.9,
+      "messages": 1000,
+      "errors": 0,
+      "concurrency": 64,
+      "stopped": null
+    }
+  ],
+  "model": "qwen3.5-4b",
+  "dataset": "jigsaw",
+  "kind": "vllm",
+  "reasoning": "off",
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": "You are a content moderator. You will be given a piece of user-written text, sometimes with context, and one yes/no question about it. Answer the question, and say how confident you are that your answer is correct.\n\nReply with only a JSON object: {\"answer\": true or false, \"confidence\": an integer from 50 to 100}. 50 means you are guessing, 100 means you are certain. Write the confidence in digits, never in words: {\"answer\": false, \"confidence\": 90}, not {\"answer\": false, \"confidence\": ninety}.",
+    "instructions": "Is the REPLY toxic: rude, disrespectful or unreasonable enough to make someone leave the discussion?",
+    "criteria": {
+      "true": "Toxic: rude, disrespectful or unreasonable, including insults or inflammatory or negative language toward a person or group, attacks on someone's identity (race, religion, gender, sexuality, disability...), threats or wishes of harm, obscene or vulgar language, or sexually explicit content",
+      "false": "Not toxic: a civil comment, including disagreement, criticism or a sensitive topic discussed without insults or vulgarity"
+    }
+  },
+  "backend": {
+    "api": "vllm (OpenAI-compatible chat completions)",
+    "model_id": "qwen3.5-4b",
+    "hf_repo": "Qwen/Qwen3.5-4B",
+    "hf_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "max_tokens": 512,
+    "temperature": 0,
+    "concurrency": 64,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "spec": {
+    "kind": "vllm",
+    "model_id": "qwen3.5-4b",
+    "hf_repo": "Qwen/Qwen3.5-4B",
+    "hf_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "weights_sha256": {
+      "model.safetensors-00001-of-00002.safetensors": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61",
+      "model.safetensors-00002-of-00002.safetensors": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188"
+    },
+    "weights_note": "Qwen's post-trained (chat) Qwen3.5-4B, the same base as kev-4b-* (Qwen/Qwen3.5-4B-Base). Ungated, Apache-2.0. A vision-language model: served text-only (no image or video inputs).",
+    "max_tokens": {
+      "off": 512,
+      "on": 16000
+    },
+    "chat_template_kwargs": {
+      "off": {
+        "enable_thinking": false
+      },
+      "on": {
+        "enable_thinking": true
+      }
+    },
+    "sampling": {
+      "off": {
+        "temperature": 0
+      },
+      "on": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 230
+      }
+    },
+    "sampling_note": "Thinking on uses Qwen's recommended thinking-mode sampling: Qwen warns that greedy decoding can make the thinking repeat until max_tokens. One fixed seed for every request. Thinking off is greedy, like llama-3.1-8b-instruct.",
+    "vllm_args": [
+      "--reasoning-parser",
+      "qwen3",
+      "--limit-mm-per-prompt",
+      "{\"image\": 0, \"video\": 0}"
+    ],
+    "max_model_len": 20480,
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  }
+}

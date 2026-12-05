@@ -2,18 +2,24 @@
 
 The model gets exactly what the Bedrock LLMs get (common.SYSTEM as the system message, common.user_prompt as the user
 message, the test set's own toxic question) and its reply is parsed the same way (bedrock_backend.finish, so the same
-error kinds and the same p_toxic: the self-reported confidence turned into a probability of toxic). Greedy decoding
-(temperature 0), so a rerun gives the same answers.
+error kinds and the same p_toxic: the self-reported confidence turned into a probability of toxic).
+
+Reasoning modes are the keys of the entry's max_tokens ("off" only for a model with no thinking). Per mode, the entry
+can set "sampling" (request fields; default greedy, temperature 0, so a rerun gives the same answers) and
+"chat_template_kwargs" (e.g. Qwen3.5's enable_thinking). With thinking, vLLM's reasoning parser (vllm_args in the
+entry) returns the thinking apart from the answer; a reply that still holds "<think>...</think>" is split here, and
+only the text after the thinking is parsed for the answer.
 
 The server is started by modal_vllm.py on the same GPU container (base_url, default http://127.0.0.1:8000/v1); this
 module only sends HTTP requests (standard library, no extra package).
 
-Also recorded, not used by score.py: p_toxic_logprob, the probability of true among true/false at the answer token,
-from the server's top logprobs (None when the answer token is not found).
+Also recorded, not used by score.py: p_toxic_logprob, the probability of true among true/false at the answer token (the
+first true/false token after the last token containing "answer", so not one inside the thinking), from the server's
+top logprobs (None when the answer token is not found).
 
 latency_ms is the wall time of the request on the container itself (no network), queueing in vLLM's batch included,
 so at concurrency 64 it is not comparable with Bedrock's server time or Kev's forward pass: scripts/master_table.py
-takes Llama's p50 from a separate concurrency-1 run (modal_vllm.py --latency). cost_usd is the GPU's price for that time divided by the requests in flight (concurrency),
+takes a vLLM model's p50 from a separate concurrency-1 run (modal_vllm.py --latency). cost_usd is the GPU's price for that time divided by the requests in flight (concurrency),
 an estimate of the GPU time each message used; the exact total is the run's wall time x gpu_usd_per_hour
 (run.json sessions).
 
@@ -36,8 +42,10 @@ MAX_CONSECUTIVE_FAILURES = 20
 
 
 def p_true_from_logprobs(content):
-    """P(true) among true/false at the first generated token that is the answer (" true" / "false"), or None."""
-    for tok in content or []:
+    """P(true) among true/false at the answer token (" true" / "false" after the last "answer" token), or None."""
+    content = content or []
+    marks = [i for i, tok in enumerate(content) if "answer" in tok.get("token", "").lower()]
+    for tok in content[marks[-1] + 1:] if marks else []:
         if tok.get("token", "").strip().lower() not in ANSWER_TOKENS:
             continue
         mass = {True: 0.0, False: 0.0}
@@ -52,20 +60,25 @@ def p_true_from_logprobs(content):
 
 class VllmBackend:
     def __init__(self, spec, reasoning, concurrency=32, base_url=None):
-        if reasoning != "off":
-            raise SystemExit(f"{spec.get('name', spec['model_id'])} has no reasoning mode: pass --reasoning off")
-        self.spec, self.concurrency = spec, concurrency
+        modes = sorted(spec["max_tokens"])
+        if reasoning not in modes:
+            raise SystemExit(f"{spec.get('name', spec['model_id'])}: --reasoning {reasoning} not configured; use one of {modes}")
+        self.spec, self.reasoning, self.concurrency = spec, reasoning, concurrency
         self.base_url = (base_url or spec.get("base_url") or "http://127.0.0.1:8000/v1").rstrip("/")
-        self.max_tokens = spec["max_tokens"]["off"]
+        self.max_tokens = spec["max_tokens"][reasoning]
+        self.sampling = dict(spec.get("sampling", {}).get(reasoning, {"temperature": 0}))
+        self.template_kwargs = spec.get("chat_template_kwargs", {}).get(reasoning)
         self.usd_per_second = spec["gpu_usd_per_hour"] / 3600
         self.failures, self.lock = 0, threading.Lock()
         self.describe = {"api": "vllm (OpenAI-compatible chat completions)", "model_id": spec["model_id"],
                          "hf_repo": spec["hf_repo"], "hf_revision": spec["hf_revision"], "gpu": spec.get("gpu"),
-                         "max_tokens": self.max_tokens, "temperature": 0, "concurrency": concurrency}
+                         "max_tokens": self.max_tokens, **self.sampling, "concurrency": concurrency,
+                         **({"chat_template_kwargs": self.template_kwargs} if self.template_kwargs else {})}
 
     def request(self, item):
-        body = {"model": self.spec["model_id"], "temperature": 0, "max_tokens": self.max_tokens,
+        body = {"model": self.spec["model_id"], "max_tokens": self.max_tokens, **self.sampling,
                 "logprobs": True, "top_logprobs": 5,
+                **({"chat_template_kwargs": self.template_kwargs} if self.template_kwargs else {}),
                 "messages": [{"role": "system", "content": SYSTEM},
                              {"role": "user", "content": user_prompt(item["record"])}]}
         req = urllib.request.Request(f"{self.base_url}/chat/completions", data=json.dumps(body).encode(),
@@ -98,12 +111,17 @@ class VllmBackend:
             self.failures = 0
         latency_ms = 1000 * (time.perf_counter() - start)
         choice = resp["choices"][0]
-        text = choice["message"].get("content") or ""
+        message = choice["message"]
+        text = message.get("content") or ""
+        thinking = message.get("reasoning_content") or message.get("reasoning") or ""
+        if "</think>" in text:   # no reasoning parser: the thinking is in the content
+            head, _, text = text.rpartition("</think>")
+            thinking = thinking or head.replace("<think>", "", 1).strip()
         stop = "max_tokens" if choice.get("finish_reason") == "length" else choice.get("finish_reason")
         u = resp.get("usage") or {}
         return {
             **finish(text, stop, False),
-            "p_method": "self_reported", "raw_output": text, "reasoning_text": None,
+            "p_method": "self_reported", "raw_output": text, "reasoning_text": thinking or None,
             "p_toxic_logprob": p_true_from_logprobs((choice.get("logprobs") or {}).get("content")),
             "stop_reason": choice.get("finish_reason"),
             "input_tokens": u.get("prompt_tokens"), "output_tokens": u.get("completion_tokens"),

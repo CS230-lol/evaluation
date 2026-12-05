@@ -7,12 +7,13 @@
 
 One L40S container: it downloads the model's pinned revision (hf_repo, hf_revision) into the kev-hf-cache volume, checks
 the safetensors files against weights_sha256, starts vLLM's OpenAI-compatible server on 127.0.0.1 (nothing leaves the
-container; vLLM's usage stats are off), then runs `python run.py --model <model> --dataset <set> --reasoning off` for
+container; vLLM's usage stats are off), then runs `python run.py --model <model> --dataset <set> --reasoning <mode>` for
 each test set. runs/ and logs/ live on the kev-finetune-runs volume under llama-eval/, committed after each test set,
 so a stopped job resumes where it left off. This folder (code, config, data) is copied into the image.
 
 Options (--args): --model (default llama-3.1-8b-instruct), --datasets (default all four), --limit N (pilot),
---concurrency (requests in flight, default 64), --max_cost (USD per run folder, default 10), --latency (after the
+--reasoning (off, on or both; default off; the modes are the keys of the entry's max_tokens), --concurrency (requests
+in flight, default 64), --max_cost (USD per run folder, default 10), --latency (after the
 runs, a 200-message run per test set at concurrency 1, tag latency: the p50 ms that scripts/master_table.py reports).
 
 The job fails (non-zero) if the server exits, if run.py fails, or if a run folder is left with retryable error rows;
@@ -55,13 +56,14 @@ def parse(argv):
     ap.add_argument("--concurrency", type=int, default=64)
     ap.add_argument("--max_cost", type=float, default=10.0)
     ap.add_argument("--latency", action="store_true", help="also a 200-message concurrency-1 run per test set")
+    ap.add_argument("--reasoning", choices=["off", "on", "both"], default="off")
     return ap.parse_args(argv)
 
 
-def leftover_errors(dataset, model, tag):
+def leftover_errors(dataset, model, reasoning, tag):
     """Messages whose latest row is a retryable error, in that run folder."""
     from common import read_predictions, run_dir
-    folder = run_dir(dataset, model, "off", tag=tag)
+    folder = run_dir(dataset, model, reasoning, tag=tag)
     if not (folder / "predictions.jsonl").exists():
         return None
     return sum(1 for r in read_predictions(folder).values() if r.get("error") and r.get("retryable"))
@@ -79,7 +81,7 @@ def fetch_weights(spec):
     """The pinned revision in the HF cache, its safetensors checked against weights_sha256. Returns the local folder."""
     from huggingface_hub import snapshot_download
     path = Path(snapshot_download(spec["hf_repo"], revision=spec["hf_revision"],
-                                  allow_patterns=["*.json", "*.safetensors", "*.jinja"]))
+                                  allow_patterns=["*.json", "*.safetensors", "*.jinja", "*.txt"]))
     hf_cache.commit()
     expected = spec["weights_sha256"]
     found = sorted(p.name for p in path.glob("*.safetensors"))
@@ -95,8 +97,8 @@ def fetch_weights(spec):
 
 def start_server(spec, path, log):
     cmd = ["vllm", "serve", str(path), "--served-model-name", spec["model_id"], "--host", "127.0.0.1",
-           "--port", str(PORT), "--dtype", "bfloat16", "--max-model-len", "8192", "--generation-config", "vllm",
-           "--disable-log-requests"]
+           "--port", str(PORT), "--dtype", "bfloat16", "--max-model-len", str(spec.get("max_model_len", 8192)),
+           "--generation-config", "vllm", "--disable-log-requests", *spec.get("vllm_args", [])]
     proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "HF_HUB_OFFLINE": "1"})
     deadline = time.time() + 1200
     while time.time() < deadline:
@@ -132,19 +134,23 @@ def run_all(argv):
     stamp = time.strftime("%Y%m%dT%H%M%S")
     with open(f"/eval/logs/{a.model}-vllm-{stamp}.log", "w") as log:
         server = start_server(spec, path, log)
-        jobs = [(d, a.limit, a.concurrency, None) for d in a.datasets]
+        modes = ["off", "on"] if a.reasoning == "both" else [a.reasoning]
+        missing = [m for m in modes if m not in spec["max_tokens"]]
+        if missing:
+            raise SystemExit(f"{a.model} has no reasoning mode {missing}: its modes are {sorted(spec['max_tokens'])}")
+        jobs = [(d, m, a.limit, a.concurrency, None) for m in modes for d in a.datasets]
         if a.latency:
-            jobs += [(d, 200, 1, "latency") for d in a.datasets]
+            jobs += [(d, m, 200, 1, "latency") for m in modes for d in a.datasets]
         try:
-            for d, limit, concurrency, tag in jobs:
+            for d, mode, limit, concurrency, tag in jobs:
                 if server.poll() is not None:
                     raise SystemExit(f"vllm server exited ({server.returncode}) before {d}: see its log")
-                cmd = [sys.executable, "-u", "run.py", "--model", a.model, "--dataset", d, "--reasoning", "off",
+                cmd = [sys.executable, "-u", "run.py", "--model", a.model, "--dataset", d, "--reasoning", mode,
                        "--concurrency", str(concurrency), "--max_cost", str(a.max_cost)]
                 cmd += ["--limit", str(limit)] if limit else []
                 cmd += ["--tag", tag] if tag else []
                 print("===", " ".join(cmd[2:]), flush=True)
-                log_path = f"/eval/logs/{a.model}-{d}{'-' + tag if tag else ''}-{stamp}.log"
+                log_path = f"/eval/logs/{a.model}-{mode}-{d}{'-' + tag if tag else ''}-{stamp}.log"
                 with open(log_path, "w") as out:
                     p = subprocess.run(cmd, cwd="/eval", stdout=out, stderr=subprocess.STDOUT, text=True)
                 runs.commit()
@@ -154,7 +160,7 @@ def run_all(argv):
                 if server.poll() is not None:
                     raise SystemExit(f"vllm server exited ({server.returncode}) during {d}: see its log")
                 run_tag = "-".join(t for t in [tag, f"n{limit}" if limit else None] if t) or None
-                left = leftover_errors(d, a.model, run_tag)
+                left = leftover_errors(d, a.model, mode, run_tag)
                 if left:
                     raise SystemExit(f"{d}: {left} messages still have a retryable error; run the job again to retry them")
         finally:
