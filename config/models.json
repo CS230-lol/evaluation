@@ -5,6 +5,7 @@
     "kind converse: any Bedrock model through the Converse API (boto3). Used for the OpenAI models.",
     "reasoning.off / reasoning.on: the request fields that turn reasoning off or on. Fields marked verify have not been tested yet: the 50-message pilot checks them.",
     "LLM prices are USD per 1M tokens, read from the Bedrock pricing page on 2026-11-23; check again before reporting. Claude uses us.* inference profiles, so its prices are the US rate (global + 10%).",
+    "kind vllm: an open-weights LLM served by vLLM on a Modal GPU (modal_vllm.py), given the same system prompt and question as the Bedrock LLMs and parsed the same way (backends/vllm_backend.py). Greedy decoding. No reasoning mode: run with --reasoning off. cost = GPU time (see the backend docstring).",
     "GPU prices: EC2 on-demand Linux, us-east-2, from the AWS Pricing API on 2026-11-24."
   ],
 
@@ -122,6 +123,22 @@
       "on": {"additionalModelRequestFields": {"reasoning_effort": "medium"}}
     },
     "verify": "reasoning_effort name and the value that turns reasoning off"
+  },
+  "llama-3.1-8b-instruct": {
+    "kind": "vllm",
+    "model_id": "llama-3.1-8b-instruct",
+    "hf_repo": "unsloth/Llama-3.1-8B-Instruct",
+    "hf_revision": "4699cc75b550f9c6f3173fb80f4703b62d946aa5",
+    "weights_sha256": {
+      "model-00001-of-00004.safetensors": "2b1879f356aed350030bb40eb45ad362c89d9891096f79a3ab323d3ba5607668",
+      "model-00002-of-00004.safetensors": "09d433f650646834a83c580877bd60c6d1f88f7755305c12576b5c7058f9af15",
+      "model-00003-of-00004.safetensors": "fc1cdddd6bfa91128d6e94ee73d0ce62bfcdb7af29e978ddcab30c66ae9ea7fa",
+      "model-00004-of-00004.safetensors": "92ecfe1a2414458b4821ac8c13cf8cb70aed66b5eea8dc5ad9eeb4ff309d6d7b"
+    },
+    "weights_note": "meta-llama/Llama-3.1-8B-Instruct is gated; unsloth's copy is ungated. Its four safetensors files have the same SHA-256 as Meta's (checked 2026-12-04 against both repos' LFS metadata; modal_vllm.py checks them again before serving), and its chat template is identical. Its tokenizer_config adds a pad token, unused here.",
+    "max_tokens": {"off": 512},
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
   },
   "gpt-oss-120b": {
     "kind": "converse",

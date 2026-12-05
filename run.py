@@ -35,6 +35,11 @@ def backend_for(spec, a):
     if kind == "converse":
         from backends.bedrock_backend import ConverseBackend
         return ConverseBackend(spec, a.reasoning, a.effort, a.region, a.concurrency)
+    if kind == "vllm":
+        from backends.vllm_backend import VllmBackend
+        if a.effort:
+            raise SystemExit(f"{spec['name']} has no reasoning effort: drop --effort")
+        return VllmBackend(spec, a.reasoning, a.concurrency)
     raise SystemExit(f"unknown model kind {kind!r}")
 
 
