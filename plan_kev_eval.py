@@ -109,7 +109,9 @@ def main():
     spec = model_spec(a.model)
     if spec["kind"] != "kev":
         raise SystemExit(f"{a.model} is not a Kev model")
-    datasets = [spec["dataset"]] if a.smoke else (a.datasets or list(config("datasets")))
+    home = spec.get("dataset")  # the test set it was fine-tuned for; None for a released (not fine-tuned) model
+    smoke_set = spec.get("smoke_dataset") or home
+    datasets = [smoke_set] if a.smoke else (a.datasets or list(config("datasets")))
     limit = SMOKE_N if a.smoke else None
     tag = f"n{SMOKE_N}-toxic-only" if a.smoke else "toxic-only"
     problems = check_checkpoint(spec["checkpoint"])
@@ -136,7 +138,7 @@ def main():
     price = spec.get("gpu_usd_per_hour")
     lines = [f"KEV EVALUATION PLAN ({'smoke test' if a.smoke else 'full run'}) - confirm with the model's owner before running",
              "",
-             f"Model:       {a.model} (fine-tuned for {spec['dataset']})",
+             f"Model:       {a.model} ({'fine-tuned for ' + home if home else 'not fine-tuned on any test set'})",
              f"Checkpoint:  {spec['checkpoint']}",
              f"GPU:         {gpu or 'not detected (no nvidia-smi)'}; EC2 instance: {instance or 'not detected'}; "
              f"config says: {spec.get('gpu', '?')} at ${price}/h",
@@ -153,8 +155,8 @@ def main():
               "",
               "Compared against:",
               f"  - the other fine-tuned Kev models on the same test sets: {', '.join(others) or '(none registered)'}",
-              f"  - {LLM} at low and high reasoning effort, on {spec['dataset']} (paired comparison; "
-              f"{llm_status(spec['dataset'])})",
+              (f"  - {LLM} at low and high reasoning effort, on {home} (paired comparison; {llm_status(home)})" if home
+               else f"  - {LLM} at low and high reasoning effort, on the same test sets"),
               "",
               "Results go to:"]
     lines += [f"  - {out.relative_to(out.parents[2])}" for *_, out in rows]

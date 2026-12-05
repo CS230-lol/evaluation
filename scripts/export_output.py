@@ -27,9 +27,9 @@ ROWS = [("Messages scored", lambda s: s["messages"], 0), ("Skipped (over Kev's c
 
 
 def output_name(model):
-    """kev-4b-gametox -> gametox-kev-4b."""
-    size = model.split("-")[1]
-    return f"{model_spec(model)['dataset']}-kev-{size}"
+    """kev-4b-gametox -> gametox-kev-4b; a model with no own test set (released Kev) keeps its name."""
+    size, home = model.split("-")[1], model_spec(model).get("dataset")
+    return f"{home}-kev-{size}" if home else model
 
 
 def fmt(v, digits):
@@ -63,10 +63,10 @@ def export(model):
     lines = [f"# {model} on every test set", "",
              f"Checkpoint `{spec['checkpoint']}`, {spec.get('gpu')}. Prompt {PROMPT_VERSION} (each test set's own toxic "
              f"question), toxic question only, fp32, threshold 0.5. \\* = the model's own test set "
-             f"({spec['dataset']}). Copied from `runs/<dataset>/{run_dir(cols[0] if cols else 'gametox', model, tag='toxic-only').name}/`.", ""]
+             f"({spec.get('dataset') or 'none: not fine-tuned'}). Copied from `runs/<dataset>/{run_dir(cols[0] if cols else 'gametox', model, tag='toxic-only').name}/`.", ""]
     if missing:
         lines += [f"**Not run yet:** {', '.join(missing)}", ""]
-    header = ["Metric"] + [d + ("\\*" if d == spec["dataset"] else "") for d in cols]
+    header = ["Metric"] + [d + ("\\*" if d == spec.get("dataset") else "") for d in cols]
     lines += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for name, get, digits in ROWS:
         lines.append("| " + " | ".join([name] + [fmt(get(summaries[d]), digits) for d in cols]) + " |")

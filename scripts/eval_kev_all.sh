@@ -34,7 +34,7 @@ $py -c "import kev, torch; assert torch.cuda.is_available(), 'no CUDA GPU'" || {
 
 mkdir -p logs
 if (( smoke )); then
-  run_sets=($($py -c "from common import model_spec; print(model_spec('$model')['dataset'])")); extra=(--limit 20)
+  run_sets=($($py -c "from common import model_spec; s = model_spec('$model'); print(s.get('smoke_dataset') or s['dataset'])")); extra=(--limit 20)
 else
   (( ${#datasets} )) && run_sets=($datasets) || run_sets=($($py -c "from common import config; print(' '.join(config('datasets')))"))
   extra=()

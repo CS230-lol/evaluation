@@ -1,0 +1,43 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-05T04:04:03+00:00",
+      "wall_seconds": 812.3,
+      "messages": 8974,
+      "errors": 68,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-4b-released",
+  "dataset": "conda",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Given the earlier chat in this Dota 2 match, is the REPLY toxic?",
+    "criteria": {
+      "true": "Explicit or implicit toxicity meant to insult or humiliate others, or to make them leave the chat or quit the game. Explicit: toxic words aimed at others (e.g. \"fuck off\", \"noob\", \"useless\", slurs, sexual insults). Implicit: no toxic word, but the insult is clear from the reply or the earlier chat (sarcasm, taunts such as \"ez\", \"u are poor dude\").",
+      "false": "Not toxic: in-game actions (report, commend, pause, stop, exit, \"g\"), or other talk, including curses, self-deprecation or emotion not aimed at anyone (e.g. \"kill the fucking helicopter\")."
+    }
+  },
+  "backend": {
+    "checkpoint": "/home/ubuntu/runs/kev-4b-released/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "temperature": 2.406050072164233,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/kev-4b-released/checkpoint",
+    "dataset": null,
+    "smoke_dataset": "jigsaw",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
+    "kev_note": "Released Kev-4B, not fine-tuned on toxicity: jaredpalmer/kev-4b at 6cfce5c, the checkpoint every 4B fine-tune started from."
+  }
+}

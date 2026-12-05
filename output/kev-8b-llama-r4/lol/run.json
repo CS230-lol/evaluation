@@ -1,0 +1,43 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-05T04:29:50+00:00",
+      "wall_seconds": 628.6,
+      "messages": 2729,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-8b-llama-r4",
+  "dataset": "lol",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Given the earlier chat in this League of Legends game, is this chat message toxic?",
+    "criteria": {
+      "true": "Explicit or implicit toxicity aimed at a player or team. Explicit: insulting or profane words aimed at someone (e.g. \"noob\", \"fuck you\", \"trash\", \"kys\", \"uninstall\"). Implicit: no insulting words, but it mocks, belittles or provokes: gloating, sarcasm, mocking someone's play or score, or blaming a player (e.g. \"ez\", \"gg ez\", \"nice feed\", \"jg diff\", a \"?\" meant to mock).",
+      "false": "Not toxic: requests such as report, honor, wait or remake; greetings, \"gg\", \"gg wp\", laughter, questions, coordination, complaints about the game itself, self-deprecation, or swearing as an exclamation not aimed at anyone (e.g. \"wtf\")."
+    }
+  },
+  "backend": {
+    "checkpoint": "/home/ubuntu/runs/kev-8b-llama-r4/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "temperature": 2.70069989233638,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/kev-8b-llama-r4/checkpoint",
+    "dataset": null,
+    "smoke_dataset": "jigsaw",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
+    "kev_note": "CS230-lol/Llama-Kev-8B-r4 (Llama-3.1-8B Kev port, not fine-tuned on toxicity; the start of kev-8b-llama-jigsaw). Needs the Kev Llama port (wowctchen/kev@llama-port, 15ba532): PYTHON=/home/ubuntu/kev-llama/.venv/bin/python. Runs on a spot instance; cost uses the on-demand price for comparability."
+  }
+}

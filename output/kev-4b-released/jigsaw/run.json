@@ -1,0 +1,43 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-05T03:55:48+00:00",
+      "wall_seconds": 96.4,
+      "messages": 1000,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "kev-4b-released",
+  "dataset": "jigsaw",
+  "kind": "kev",
+  "reasoning": null,
+  "limit": null,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": null,
+    "instructions": "Is the REPLY toxic: rude, disrespectful or unreasonable enough to make someone leave the discussion?",
+    "criteria": {
+      "true": "Toxic: rude, disrespectful or unreasonable, including insults or inflammatory or negative language toward a person or group, attacks on someone's identity (race, religion, gender, sexuality, disability...), threats or wishes of harm, obscene or vulgar language, or sexually explicit content",
+      "false": "Not toxic: a civil comment, including disagreement, criticism or a sensitive topic discussed without insults or vulgarity"
+    }
+  },
+  "backend": {
+    "checkpoint": "/home/ubuntu/runs/kev-4b-released/checkpoint",
+    "device": "cuda",
+    "dtype": "fp32",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "temperature": 2.406050072164233,
+    "toxic_only": true
+  },
+  "spec": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/kev-4b-released/checkpoint",
+    "dataset": null,
+    "smoke_dataset": "jigsaw",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
+    "kev_note": "Released Kev-4B, not fine-tuned on toxicity: jaredpalmer/kev-4b at 6cfce5c, the checkpoint every 4B fine-tune started from."
+  }
+}

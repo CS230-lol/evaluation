@@ -1,0 +1,341 @@
+{
+  "model": "kev-8b-llama-r4",
+  "spec": {
+    "name": "kev-8b-llama-r4",
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/kev-8b-llama-r4/checkpoint",
+    "dataset": null,
+    "smoke_dataset": "jigsaw",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
+    "kev_note": "CS230-lol/Llama-Kev-8B-r4 (Llama-3.1-8B Kev port, not fine-tuned on toxicity; the start of kev-8b-llama-jigsaw). Needs the Kev Llama port (wowctchen/kev@llama-port, 15ba532): PYTHON=/home/ubuntu/kev-llama/.venv/bin/python. Runs on a spot instance; cost uses the on-demand price for comparability."
+  },
+  "prompt_version": "dataset-toxicity-v1",
+  "missing": [],
+  "by_dataset": {
+    "gametox": {
+      "run": "runs/gametox/kev-8b-llama-r4-toxic-only-dataset-toxicity-v1",
+      "model": "kev-8b-llama-r4",
+      "dataset": "gametox",
+      "reasoning": null,
+      "prompt_version": "dataset-toxicity-v1",
+      "reasoning_effort": null,
+      "messages": 5375,
+      "skipped": 0,
+      "quality": {
+        "all": {
+          "n": 5375,
+          "positives": 1024,
+          "accuracy": 0.7806511627906977,
+          "precision": 0.4361088211046991,
+          "recall": 0.5166015625,
+          "f1": 0.472954850245865,
+          "macro_f1": 0.667230391174853,
+          "roc_auc": 0.7440879925232705,
+          "pr_auc": 0.5147149666528147,
+          "confusion": {
+            "tp": 529,
+            "fp": 684,
+            "fn": 495,
+            "tn": 3667
+          },
+          "brier": 0.163565291036528,
+          "ece": 0.08780748214624648
+        },
+        "answered": {
+          "n": 5375,
+          "positives": 1024,
+          "accuracy": 0.7806511627906977,
+          "precision": 0.4361088211046991,
+          "recall": 0.5166015625,
+          "f1": 0.472954850245865,
+          "macro_f1": 0.667230391174853,
+          "roc_auc": 0.7440879925232705,
+          "pr_auc": 0.5147149666528147,
+          "confusion": {
+            "tp": 529,
+            "fp": 684,
+            "fn": 495,
+            "tn": 3667
+          },
+          "brier": 0.163565291036528,
+          "ece": 0.08780748214624648
+        }
+      },
+      "failures": {
+        "rate": 0.0,
+        "by_kind": {},
+        "refusal_rate": 0.0,
+        "parse_failure_rate": 0.0
+      },
+      "cost": {
+        "total_usd": 0.3027956440883164,
+        "per_1k_messages_usd": 0.05633407331875654,
+        "mean_input_tokens": 114.52372093023256,
+        "mean_output_tokens": 0
+      },
+      "latency_ms": {
+        "p50": 89.53213499989943,
+        "p95": 92.4866833995111,
+        "mean": 90.0418177754334,
+        "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+      },
+      "latency_wall_ms": {
+        "p50": 89.9403949997577,
+        "p95": 92.88692679956512,
+        "mean": 90.45291155869707,
+        "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+      },
+      "throughput": {
+        "messages_per_second": 11.041495480690221,
+        "concurrency": [
+          1
+        ]
+      },
+      "test_set_size": 5375
+    },
+    "jigsaw": {
+      "run": "runs/jigsaw/kev-8b-llama-r4-toxic-only-dataset-toxicity-v1",
+      "model": "kev-8b-llama-r4",
+      "dataset": "jigsaw",
+      "reasoning": null,
+      "prompt_version": "dataset-toxicity-v1",
+      "reasoning_effort": null,
+      "messages": 1000,
+      "skipped": 0,
+      "quality": {
+        "all": {
+          "n": 1000,
+          "positives": 500,
+          "accuracy": 0.552,
+          "precision": 0.8714285714285714,
+          "recall": 0.122,
+          "f1": 0.21403508771929824,
+          "macro_f1": 0.45037418721629247,
+          "roc_auc": 0.769052,
+          "pr_auc": 0.7657303691211185,
+          "confusion": {
+            "tp": 61,
+            "fp": 9,
+            "fn": 439,
+            "tn": 491
+          },
+          "brier": 0.27940473839343744,
+          "ece": 0.23580947274528444
+        },
+        "answered": {
+          "n": 1000,
+          "positives": 500,
+          "accuracy": 0.552,
+          "precision": 0.8714285714285714,
+          "recall": 0.122,
+          "f1": 0.21403508771929824,
+          "macro_f1": 0.45037418721629247,
+          "roc_auc": 0.769052,
+          "pr_auc": 0.7657303691211185,
+          "confusion": {
+            "tp": 61,
+            "fp": 9,
+            "fn": 439,
+            "tn": 491
+          },
+          "brier": 0.27940473839343744,
+          "ece": 0.23580947274528444
+        }
+      },
+      "failures": {
+        "rate": 0.0,
+        "by_kind": {},
+        "refusal_rate": 0.0,
+        "parse_failure_rate": 0.0
+      },
+      "cost": {
+        "total_usd": 0.09791351484960806,
+        "per_1k_messages_usd": 0.09791351484960806,
+        "mean_input_tokens": 223.368,
+        "mean_output_tokens": 0
+      },
+      "latency_ms": {
+        "p50": 141.79484900023454,
+        "p95": 263.64206465004827,
+        "mean": 156.58361040600175,
+        "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+      },
+      "latency_wall_ms": {
+        "p50": 142.35685550056587,
+        "p95": 264.57451515052526,
+        "mean": 157.2150206319975,
+        "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+      },
+      "throughput": {
+        "messages_per_second": 6.353240152477763,
+        "concurrency": [
+          1
+        ]
+      },
+      "test_set_size": 1000
+    },
+    "lol": {
+      "run": "runs/lol/kev-8b-llama-r4-toxic-only-dataset-toxicity-v1",
+      "model": "kev-8b-llama-r4",
+      "dataset": "lol",
+      "reasoning": null,
+      "prompt_version": "dataset-toxicity-v1",
+      "reasoning_effort": null,
+      "messages": 2729,
+      "skipped": 0,
+      "quality": {
+        "all": {
+          "n": 2729,
+          "positives": 913,
+          "accuracy": 0.5796995236350312,
+          "precision": 0.4362050163576881,
+          "recall": 0.8762322015334063,
+          "f1": 0.5824535857298871,
+          "macro_f1": 0.5796812377192408,
+          "roc_auc": 0.7410446752971035,
+          "pr_auc": 0.5581128734921508,
+          "confusion": {
+            "tp": 800,
+            "fp": 1034,
+            "fn": 113,
+            "tn": 782
+          },
+          "brier": 0.23132469635961989,
+          "ece": 0.08619512116332423
+        },
+        "answered": {
+          "n": 2729,
+          "positives": 913,
+          "accuracy": 0.5796995236350312,
+          "precision": 0.4362050163576881,
+          "recall": 0.8762322015334063,
+          "f1": 0.5824535857298871,
+          "macro_f1": 0.5796812377192408,
+          "roc_auc": 0.7410446752971035,
+          "pr_auc": 0.5581128734921508,
+          "confusion": {
+            "tp": 800,
+            "fp": 1034,
+            "fn": 113,
+            "tn": 782
+          },
+          "brier": 0.23132469635961989,
+          "ece": 0.08619512116332423
+        }
+      },
+      "failures": {
+        "rate": 0.0,
+        "by_kind": {},
+        "refusal_rate": 0.0,
+        "parse_failure_rate": 0.0
+      },
+      "cost": {
+        "total_usd": 0.3911906352406417,
+        "per_1k_messages_usd": 0.14334578059385916,
+        "mean_input_tokens": 356.41150604617076,
+        "mean_output_tokens": 0
+      },
+      "latency_ms": {
+        "p50": 226.2548839998999,
+        "p95": 273.952028399799,
+        "mean": 229.41738397837474,
+        "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+      },
+      "latency_wall_ms": {
+        "p50": 226.99039799954335,
+        "p95": 274.7604638003395,
+        "mean": 230.1634242033705,
+        "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+      },
+      "throughput": {
+        "messages_per_second": 4.341393573019408,
+        "concurrency": [
+          1
+        ]
+      },
+      "test_set_size": 2729
+    },
+    "conda": {
+      "run": "runs/conda/kev-8b-llama-r4-toxic-only-dataset-toxicity-v1",
+      "model": "kev-8b-llama-r4",
+      "dataset": "conda",
+      "reasoning": null,
+      "prompt_version": "dataset-toxicity-v1",
+      "reasoning_effort": null,
+      "messages": 8912,
+      "skipped": 62,
+      "quality": {
+        "all": {
+          "n": 8912,
+          "positives": 1755,
+          "accuracy": 0.4776705565529623,
+          "precision": 0.25752508361204013,
+          "recall": 0.8774928774928775,
+          "f1": 0.39819004524886875,
+          "macro_f1": 0.4683982241310257,
+          "roc_auc": 0.7098626372204687,
+          "pr_auc": 0.3336968368157909,
+          "confusion": {
+            "tp": 1540,
+            "fp": 4440,
+            "fn": 215,
+            "tn": 2717
+          },
+          "brier": 0.27620318717765113,
+          "ece": 0.15684585331661602
+        },
+        "answered": {
+          "n": 8912,
+          "positives": 1755,
+          "accuracy": 0.4776705565529623,
+          "precision": 0.25752508361204013,
+          "recall": 0.8774928774928775,
+          "f1": 0.39819004524886875,
+          "macro_f1": 0.4683982241310257,
+          "roc_auc": 0.7098626372204687,
+          "pr_auc": 0.3336968368157909,
+          "confusion": {
+            "tp": 1540,
+            "fp": 4440,
+            "fn": 215,
+            "tn": 2717
+          },
+          "brier": 0.27620318717765113,
+          "ece": 0.15684585331661602
+        }
+      },
+      "failures": {
+        "rate": 0.0,
+        "by_kind": {},
+        "refusal_rate": 0.0,
+        "parse_failure_rate": 0.0
+      },
+      "cost": {
+        "total_usd": 0.8009831742520636,
+        "per_1k_messages_usd": 0.08987692709291557,
+        "mean_input_tokens": 208.7073608617594,
+        "mean_output_tokens": 0
+      },
+      "latency_ms": {
+        "p50": 130.4827200001455,
+        "p95": 212.56421279958863,
+        "mean": 143.75698010142904,
+        "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+      },
+      "latency_wall_ms": {
+        "p50": 130.99358599993138,
+        "p95": 213.32553229944983,
+        "mean": 144.31105827378863,
+        "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+      },
+      "throughput": {
+        "messages_per_second": 6.97172156619018,
+        "concurrency": [
+          1
+        ]
+      },
+      "test_set_size": 8974
+    }
+  }
+}

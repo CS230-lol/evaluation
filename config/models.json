@@ -51,6 +51,24 @@
     "gpu_usd_per_hour": 2.24208,
     "kev_note": "Llama-3.1-8B base: needs the Kev Llama port (wowctchen/kev@llama-port, commit 15ba532). Run with PYTHON=/home/ubuntu/kev-llama/.venv/bin/python."
   },
+  "kev-4b-released": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/kev-4b-released/checkpoint",
+    "dataset": null,
+    "smoke_dataset": "jigsaw",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
+    "kev_note": "Released Kev-4B, not fine-tuned on toxicity: jaredpalmer/kev-4b at 6cfce5c, the checkpoint every 4B fine-tune started from."
+  },
+  "kev-8b-llama-r4": {
+    "kind": "kev",
+    "checkpoint": "/home/ubuntu/runs/kev-8b-llama-r4/checkpoint",
+    "dataset": null,
+    "smoke_dataset": "jigsaw",
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
+    "kev_note": "CS230-lol/Llama-Kev-8B-r4 (Llama-3.1-8B Kev port, not fine-tuned on toxicity; the start of kev-8b-llama-jigsaw). Needs the Kev Llama port (wowctchen/kev@llama-port, 15ba532): PYTHON=/home/ubuntu/kev-llama/.venv/bin/python. Runs on a spot instance; cost uses the on-demand price for comparability."
+  },
   "kev-4b-jigsaw": {
     "kind": "kev",
     "checkpoint": "/home/ubuntu/runs/kev-4b-jigsaw/checkpoint",
