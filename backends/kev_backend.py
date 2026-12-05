@@ -3,30 +3,63 @@
 p_toxic is Kev's probability of "true" for the toxic question, at the temperature stored in the checkpoint (calibrated).
 latency_ms is the wall time of one record (encoding plus the forward pass, one record at a time); cost is that time
 at the instance's on-demand price. A record longer than Kev's context is skipped with error "context_overflow"
-(68 CONDA messages; no message in the other test sets)."""
+(68 CONDA messages with the test set's input; none with state_format reply_only; no message in the other test sets).
+
+A model entry with "state_format": "reply_only" (config/models.json) is given each message alone instead of the test
+set's input: see reply_only."""
 import copy
 import time
+
+REPLY = "REPLY:\n"
+
+
+def reply_only(state):
+    """The message alone, in the format the CONDA models were trained on: "REPLY:\\n" + message, with no THREAD, teams,
+    speaker, channel or earlier chat, and ' [SEPA] ' read as ' / ' as in the CONDA training data. Byte for byte the
+    states of the kev-conda training-format eval sets: lol 2,729/2,729, conda 8,974/8,974, jigsaw 1,000/1,000."""
+    if isinstance(state, dict):                 # lol: teams, speaker, channel, earlier chat, message
+        message = state["message"]
+    elif state.startswith("THREAD:\n"):         # conda, jigsaw: the earlier chat, then the reply
+        _, sep, message = state.partition("\n\nREPLY:\n")
+        if not sep:
+            raise ValueError("a THREAD state without a REPLY part")
+    elif state.startswith(REPLY):               # conda, jigsaw: a reply with no earlier chat
+        message = state[len(REPLY):]
+    else:                                       # gametox: the bare message
+        message = state
+    return REPLY + message.replace(" [SEPA] ", " / ")
+
+
+STATE_FORMATS = {"reply_only": reply_only}   # "state_format" in config/models.json; absent = the test set's input
 
 
 class KevBackend:
     concurrency = 1   # one GPU, one record at a time
+    state_format = None   # a key of STATE_FORMATS, from the model entry; None = the test set's input as given
 
     def __init__(self, spec, device="cuda", dtype="fp32", toxic_only=False):
         import torch
         from kev.checkpoint import LoadOptions
         from kev.predictors import LocalPredictor
 
+        self.state_format = spec.get("state_format")
+        if self.state_format is not None and self.state_format not in STATE_FORMATS:
+            raise ValueError(f"unknown state_format {self.state_format!r}: expected one of {sorted(STATE_FORMATS)}")
         opts = LoadOptions(dtype=None if dtype == "fp32" else torch.bfloat16)   # temperature None = the checkpoint's
         self.predictor = LocalPredictor(spec["checkpoint"], device, opts)
         self.usd_per_second = spec["gpu_usd_per_hour"] / 3600
         self.toxic_only = toxic_only
         self.describe = {"checkpoint": spec["checkpoint"], "device": device, "dtype": dtype, "gpu": spec.get("gpu"),
                          "temperature": self.predictor.temperature, "toxic_only": toxic_only}
+        if self.state_format:
+            self.describe["state_format"] = self.state_format
 
     def record(self, item):
         """A kev.data.load_records-style record: the questions in the file (all of them, as trained, unless toxic_only),
-        each with a src, plus _meta."""
+        each with a src, plus _meta. With a state_format, the state is rewritten by it (the questions are not)."""
         r = copy.deepcopy(item["record"])
+        if self.state_format:
+            r["state"] = STATE_FORMATS[self.state_format](r["state"])
         if self.toxic_only:
             r["questions"] = {"toxic": r["questions"]["toxic"]}
         for q in r["questions"].values():

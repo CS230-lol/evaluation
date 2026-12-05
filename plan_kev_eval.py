@@ -20,6 +20,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
+from backends.kev_backend import STATE_FORMATS
 from common import PROMPT_VERSION, config, load_items, model_spec, read_jsonl, run_dir, user_prompt
 
 MS_PER_TOKEN_DEFAULT = 1.0     # Kev-4B, fp32, L40S (measured 0.96-1.13)
@@ -113,6 +114,10 @@ def main():
     limit = SMOKE_N if a.smoke else None
     tag = f"n{SMOKE_N}-toxic-only" if a.smoke else "toxic-only"
     problems = check_checkpoint(spec["checkpoint"])
+    state_format = spec.get("state_format")
+    if state_format is not None and state_format not in STATE_FORMATS:
+        problems.append(f"unknown state_format {state_format!r} in config/models.json: expected one of {sorted(STATE_FORMATS)}")
+    state_fn = STATE_FORMATS.get(state_format)   # None: the test set's input as given
 
     measured = measured_ms_per_token(a.model)
     rate = measured or MS_PER_TOKEN_DEFAULT
@@ -126,7 +131,8 @@ def main():
         out = run_dir(d, a.model, tag=tag)
         done = done_ids(out / "predictions.jsonl")
         todo = [it for it in items if it["id"] not in done]
-        tokens = sum(len(user_prompt(it["record"])) for it in todo) / CHARS_PER_TOKEN
+        records = [{**it["record"], "state": state_fn(it["record"]["state"])} if state_fn else it["record"] for it in todo]
+        tokens = sum(len(user_prompt(r)) for r in records) / CHARS_PER_TOKEN
         seconds = (tokens * rate / 1000 + LOAD_SECONDS) if todo else 0
         total_s += seconds; total_msgs += len(todo)
         rows.append((d, len(items), len(done), len(todo), tokens / max(len(todo), 1), seconds, out))
@@ -141,6 +147,9 @@ def main():
              f"GPU:         {gpu or 'not detected (no nvidia-smi)'}; EC2 instance: {instance or 'not detected'}; "
              f"config says: {spec.get('gpu', '?')} at ${price}/h",
              f"Setup:       prompt {PROMPT_VERSION}, toxic question only, fp32, one message at a time, threshold 0.5",
+             *([f"Input:       each message alone, \"REPLY:\\n\" + message, ' [SEPA] ' written ' / ' as in CONDA training, "
+                f"not the test set's input (state_format "
+                f"{state_format}; see config/models.json _notes)"] if state_fn else []),
              "",
              "Test sets:"]
     for d, n, done, todo, mean_tok, seconds, _ in rows:
