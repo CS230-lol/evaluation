@@ -102,11 +102,40 @@ class VllmBackendTest(unittest.TestCase):
     def test_logprob_helper(self):
         self.assertIsNone(p_true_from_logprobs(None))
         self.assertIsNone(p_true_from_logprobs(tokens(("{", {"{": 1.0}))))
-        self.assertAlmostEqual(p_true_from_logprobs(tokens(("true", {"true": 0.6, "false": 0.2, "maybe": 0.2}))), 0.75)
+        self.assertAlmostEqual(p_true_from_logprobs(tokens(("answer", {"answer": 1.0}),
+                                                           ("true", {"true": 0.6, "false": 0.2, "maybe": 0.2}))), 0.75)
+        # a true/false inside the thinking, before the answer, is not the answer token
+        self.assertAlmostEqual(p_true_from_logprobs(tokens((" false", {" false": 0.9, " true": 0.1}),
+                                                           ("answer", {"answer": 1.0}), ('":', {'":': 1.0}),
+                                                           (" true", {" true": 0.8, " false": 0.2}))), 0.8)
 
     def test_no_reasoning_mode(self):
         with self.assertRaises(SystemExit):
             VllmBackend(self.spec, "on")
+
+    def test_llama_request_unchanged(self):
+        """The Llama runs' request body: greedy, no chat_template_kwargs."""
+        Fake.reply = {"text": '{"answer": true, "confidence": 80}'}
+        self.backend(self.item)
+        self.assertEqual(sorted(Fake.seen[0]), ["logprobs", "max_tokens", "messages", "model", "temperature", "top_logprobs"])
+        self.assertEqual((Fake.seen[0]["temperature"], Fake.seen[0]["max_tokens"]), (0, 512))
+
+    def test_qwen_thinking_modes(self):
+        qwen = model_spec("qwen3.5-4b")
+        url = self.backend.base_url
+        Fake.reply = {"text": '{"answer": true, "confidence": 70}'}
+        VllmBackend(qwen, "off", base_url=url)(self.item)
+        off = Fake.seen[-1]
+        self.assertEqual((off["chat_template_kwargs"], off["temperature"], off["max_tokens"]),
+                         ({"enable_thinking": False}, 0, 512))
+        # thinking on, no reasoning parser: a decoy JSON object inside <think> must not be taken as the answer
+        Fake.reply = {"text": '<think>\nmaybe {"answer": false, "confidence": 99}\n</think>\n\n{"answer": true, "confidence": 70}'}
+        r = VllmBackend(qwen, "on", base_url=url)(self.item)
+        on = Fake.seen[-1]
+        self.assertEqual((on["chat_template_kwargs"], on["temperature"], on["top_p"], on["top_k"], on["seed"], on["max_tokens"]),
+                         ({"enable_thinking": True}, 0.6, 0.95, 20, 230, 16000))
+        self.assertEqual((r["pred"], r["raw_output"].strip()), (True, '{"answer": true, "confidence": 70}'))
+        self.assertIn("maybe", r["reasoning_text"])
 
     def test_run_folder(self):
         self.assertEqual(run_dir("lol", "llama-3.1-8b-instruct", "off").name,
