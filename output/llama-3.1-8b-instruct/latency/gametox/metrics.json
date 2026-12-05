@@ -1,0 +1,80 @@
+{
+  "run": "runs/gametox/llama-3.1-8b-instruct-reasoning-off-latency-n200-dataset-toxicity-v1",
+  "model": "llama-3.1-8b-instruct",
+  "dataset": "gametox",
+  "reasoning": "off",
+  "prompt_version": "dataset-toxicity-v1",
+  "reasoning_effort": null,
+  "messages": 200,
+  "skipped": 0,
+  "quality": {
+    "all": {
+      "n": 200,
+      "positives": 30,
+      "accuracy": 0.855,
+      "precision": 0.5128205128205128,
+      "recall": 0.6666666666666666,
+      "f1": 0.5797101449275363,
+      "macro_f1": 0.7460484259380884,
+      "roc_auc": 0.8149019607843138,
+      "pr_auc": 0.618843024259691,
+      "confusion": {
+        "tp": 20,
+        "fp": 19,
+        "fn": 10,
+        "tn": 151
+      },
+      "brier": 0.129977,
+      "ece": 0.08039999999999997
+    },
+    "answered": {
+      "n": 200,
+      "positives": 30,
+      "accuracy": 0.855,
+      "precision": 0.5128205128205128,
+      "recall": 0.6666666666666666,
+      "f1": 0.5797101449275363,
+      "macro_f1": 0.7460484259380884,
+      "roc_auc": 0.8149019607843138,
+      "pr_auc": 0.618843024259691,
+      "confusion": {
+        "tp": 20,
+        "fp": 19,
+        "fn": 10,
+        "tn": 151
+      },
+      "brier": 0.129977,
+      "ece": 0.08039999999999997
+    }
+  },
+  "failures": {
+    "rate": 0.0,
+    "by_kind": {},
+    "refusal_rate": 0.0,
+    "parse_failure_rate": 0.0
+  },
+  "cost": {
+    "total_usd": 0.030749864410416706,
+    "per_1k_messages_usd": 0.15374932205208353,
+    "mean_input_tokens": 269.35,
+    "mean_output_tokens": 12
+  },
+  "latency_ms": {
+    "p50": 284.0698414999565,
+    "p95": 285.39678034996996,
+    "mean": 283.84490225000036,
+    "measures": "model compute time per message: Kev = GPU forward pass (forward_ms, or latency_ms of an imported run, which is already the forward time); LLM = Bedrock's server-side latency (server_latency_ms), the closest to GPU time Bedrock reports. Falls back to latency_ms when neither is recorded."
+  },
+  "latency_wall_ms": {
+    "p50": 284.0698414999565,
+    "p95": 285.39678034996996,
+    "mean": 283.84490225000036,
+    "measures": "end to end as the caller sees it (LLM: includes the network; Kev: encoding + forward)"
+  },
+  "throughput": {
+    "messages_per_second": 3.51493848857645,
+    "concurrency": [
+      1
+    ]
+  }
+}

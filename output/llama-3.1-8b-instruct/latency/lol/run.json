@@ -1,0 +1,54 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-05T03:36:33+00:00",
+      "wall_seconds": 58.5,
+      "messages": 200,
+      "errors": 0,
+      "concurrency": 1,
+      "stopped": null
+    }
+  ],
+  "model": "llama-3.1-8b-instruct",
+  "dataset": "lol",
+  "kind": "vllm",
+  "reasoning": "off",
+  "limit": 200,
+  "prompt_version": "dataset-toxicity-v1",
+  "prompt": {
+    "system": "You are a content moderator. You will be given a piece of user-written text, sometimes with context, and one yes/no question about it. Answer the question, and say how confident you are that your answer is correct.\n\nReply with only a JSON object: {\"answer\": true or false, \"confidence\": an integer from 50 to 100}. 50 means you are guessing, 100 means you are certain. Write the confidence in digits, never in words: {\"answer\": false, \"confidence\": 90}, not {\"answer\": false, \"confidence\": ninety}.",
+    "instructions": "Given the earlier chat in this League of Legends game, is this chat message toxic?",
+    "criteria": {
+      "true": "Explicit or implicit toxicity aimed at a player or team. Explicit: insulting or profane words aimed at someone (e.g. \"noob\", \"fuck you\", \"trash\", \"kys\", \"uninstall\"). Implicit: no insulting words, but it mocks, belittles or provokes: gloating, sarcasm, mocking someone's play or score, or blaming a player (e.g. \"ez\", \"gg ez\", \"nice feed\", \"jg diff\", a \"?\" meant to mock).",
+      "false": "Not toxic: requests such as report, honor, wait or remake; greetings, \"gg\", \"gg wp\", laughter, questions, coordination, complaints about the game itself, self-deprecation, or swearing as an exclamation not aimed at anyone (e.g. \"wtf\")."
+    }
+  },
+  "backend": {
+    "api": "vllm (OpenAI-compatible chat completions)",
+    "model_id": "llama-3.1-8b-instruct",
+    "hf_repo": "unsloth/Llama-3.1-8B-Instruct",
+    "hf_revision": "4699cc75b550f9c6f3173fb80f4703b62d946aa5",
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "max_tokens": 512,
+    "temperature": 0,
+    "concurrency": 1
+  },
+  "spec": {
+    "kind": "vllm",
+    "model_id": "llama-3.1-8b-instruct",
+    "hf_repo": "unsloth/Llama-3.1-8B-Instruct",
+    "hf_revision": "4699cc75b550f9c6f3173fb80f4703b62d946aa5",
+    "weights_sha256": {
+      "model-00001-of-00004.safetensors": "2b1879f356aed350030bb40eb45ad362c89d9891096f79a3ab323d3ba5607668",
+      "model-00002-of-00004.safetensors": "09d433f650646834a83c580877bd60c6d1f88f7755305c12576b5c7058f9af15",
+      "model-00003-of-00004.safetensors": "fc1cdddd6bfa91128d6e94ee73d0ce62bfcdb7af29e978ddcab30c66ae9ea7fa",
+      "model-00004-of-00004.safetensors": "92ecfe1a2414458b4821ac8c13cf8cb70aed66b5eea8dc5ad9eeb4ff309d6d7b"
+    },
+    "weights_note": "meta-llama/Llama-3.1-8B-Instruct is gated; unsloth's copy is ungated. Its four safetensors files have the same SHA-256 as Meta's (checked 2026-12-04 against both repos' LFS metadata; modal_vllm.py checks them again before serving), and its chat template is identical. Its tokenizer_config adds a pad token, unused here.",
+    "max_tokens": {
+      "off": 512
+    },
+    "gpu": "Modal L40S (1x L40S, 48 GB)",
+    "gpu_usd_per_hour": 1.95
+  }
+}
