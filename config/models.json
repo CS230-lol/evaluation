@@ -47,8 +47,8 @@
     "kind": "kev",
     "checkpoint": "/home/ubuntu/runs/kev-8b-llama-jigsaw/checkpoint",
     "dataset": "jigsaw",
-    "gpu": "g6e.xlarge (1x L40S), us-east-2",
-    "gpu_usd_per_hour": 1.861,
+    "gpu": "g6e.2xlarge (1x L40S), us-east-2",
+    "gpu_usd_per_hour": 2.24208,
     "kev_note": "Llama-3.1-8B base: needs the Kev Llama port (wowctchen/kev@llama-port, commit 15ba532). Run with PYTHON=/home/ubuntu/kev-llama/.venv/bin/python."
   },
   "kev-4b-jigsaw": {
